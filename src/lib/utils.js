@@ -1,4 +1,5 @@
 import { SIMB, SIMB_K, SIMB_VIEJOS, TONOS } from "../data/constants.js";
+import { esDeRed } from "./sinconexion.js";
 
 export const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
 export const pad2 = (n) => (n < 10 ? "0" : "") + n;
@@ -78,6 +79,7 @@ export function errMsg(e) {
   if (c === "registro") return "No se pudo crear la cuenta. Inténtalo otra vez en un momento.";
   if (c === "sin_red") return "En la versión de demostración no se envían correos.";
   if (c === "invalid_argument") return "No se pudo guardar. Revisa la conexión e inténtalo otra vez.";
+  if (esDeRed(e)) return "No hay conexión: no se ha podido enviar. Vuelve a intentarlo cuando tengas cobertura.";
   return "No se pudo guardar. Revisa la conexión e inténtalo otra vez.";
 }
 

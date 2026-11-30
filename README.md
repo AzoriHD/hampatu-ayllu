@@ -268,6 +268,12 @@ La web es también una app (PWA): se instala gratis desde la propia web, sin tie
   iPhone les ponen su propia forma, círculo o cuadrado redondeado, y el sapo queda grande y centrado).
 - Sin conexión se abre y muestra lo último que se cargó (`public/sw.js`). Al publicar, `vite.config.js`
   le pone una versión nueva y la lista de archivos, así que no hay que tocar nada en cada cambio.
+- Modo sin conexión (fase 1, leer): todo lo que la app trae de Supabase (tablón, comunidades, perfiles, consultas de cada
+  sección, mensajes y avistamientos propios) se guarda también en el móvil, en IndexedDB (`src/lib/sinconexion.js`).
+  Sin conexión, o con señal tan débil que la respuesta no llega en unos segundos, se enseña lo guardado y una franja
+  bajo la barra de arriba dice desde cuándo es (`src/components/SinConexion.jsx`). Solo está lo que se abrió alguna vez
+  con cobertura. Las fotos públicas se guardan en el service worker (caché `fotos-hampatu`, máximo 400). Lo guardado va
+  por cuenta y se borra al salir de ella. Publicar y responder aún necesitan conexión (fase 2: dejarlo en cola).
 - Iconos en `public/icon-*.png`, capturas para la ventana de instalación en `public/img/app-*.webp`
   y la imagen para compartir el enlace (WhatsApp, Facebook…) en `public/og.jpg`.
 

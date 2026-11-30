@@ -10,6 +10,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { ensureUid, REMOTE, sb } from "./store.js";
+import { conCopia, guardarLuego } from "./sinconexion.js";
 
 export const ESTADOS = {
   nuevo: ["Nuevo", "New"],
@@ -21,6 +22,10 @@ export const ESTADOS = {
 const KEY = "hampatu-avistamientos";
 let lista = [];
 let cargado = false;
+let ultima = "";
+const copiaDe = (uid, admin) => (uid || "anon") + "|avistamientos|" + (admin ? "todos" : "mios");
+/* Tras enviar, cambiar o borrar, lo guardado en el móvil se pone al día */
+const guardarLista = () => { if (REMOTE && ultima) guardarLuego(ultima, () => lista, 500); };
 const subs = new Set();
 function emit() { lista = lista.slice(); subs.forEach((f) => f()); }
 export function useAvistamientos() {
@@ -39,14 +44,18 @@ export async function cargarAvistamientos(uid, admin) {
     const l = leerLocal();
     lista = admin ? l : l.filter((a) => a.by === uid);
   } else {
-    const { data, error } = await sb.from("avistamientos").select("id,by,created_at,estado,data")
-      .order("created_at", { ascending: false }).limit(500);
-    if (error) throw error;
-    lista = data;
+    /* Se guardan en el móvil para verlos sin conexión (las fotos privadas necesitan conexión) */
+    lista = await conCopia(copiaDe(uid, admin), async () => {
+      const { data, error } = await sb.from("avistamientos").select("id,by,created_at,estado,data")
+        .order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      return data;
+    });
+    ultima = copiaDe(uid, admin);
   }
   cargado = true; emit();
 }
-export function vaciarAvistamientos() { lista = []; cargado = false; emit(); }
+export function vaciarAvistamientos() { lista = []; cargado = false; ultima = ""; emit(); }
 
 function blobADataUrl(blob) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej({ code: "foto" }); r.readAsDataURL(blob); });
@@ -75,7 +84,7 @@ export async function enviarAvistamiento(d, blobs) {
     if (fotos.length) sb.storage.from("avistamientos").remove(fotos).catch(() => {});
     throw error;
   }
-  lista = [fila].concat(lista); emit();
+  lista = [fila].concat(lista); emit(); guardarLista();
 }
 
 export async function cambiarEstado(id, estado) {
@@ -88,7 +97,7 @@ export async function cambiarEstado(id, estado) {
     if (error) throw error;
     if (!data.length) throw { code: "42501" };
   }
-  lista = lista.map((a) => (a.id === id ? { ...a, estado } : a)); emit();
+  lista = lista.map((a) => (a.id === id ? { ...a, estado } : a)); emit(); guardarLista();
 }
 
 export async function borrarAvistamiento(id) {
@@ -103,7 +112,7 @@ export async function borrarAvistamiento(id) {
     const fotos = (fila && fila.data && fila.data.fotos) || [];
     if (fotos.length) sb.storage.from("avistamientos").remove(fotos).catch(() => {});
   }
-  lista = lista.filter((a) => a.id !== id); emit();
+  lista = lista.filter((a) => a.id !== id); emit(); guardarLista();
 }
 
 /* Enlaces temporales (1 hora) para ver las fotos privadas. */

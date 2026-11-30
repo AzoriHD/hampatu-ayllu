@@ -6,6 +6,7 @@ import { SIMB } from "../data/constants.js";
 import { Svg } from "./Shared.jsx";
 import { AccountButton } from "./Account.jsx";
 import { NOTI_DE, NOTIS, textoNoti, useNotis } from "../lib/notis.js";
+import SinConexion from "./SinConexion.jsx";
 
 /* Secciones: [vista, español, inglés, icono]. En el móvil van todas en la barra de abajo, que se desliza. */
 export const SECCIONES = [
@@ -175,6 +176,7 @@ export function Topbar() {
           <button className="icono-btn idioma" type="button" id="b-lang" lang={en ? "es" : "en"} aria-label={en ? "Ver en español" : "View in English"} onClick={cambiarIdioma}>{en ? "ES" : "EN"}</button>
         </div>
       </div>
+      <SinConexion />
     </header>
     </>
   );

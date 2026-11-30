@@ -1,5 +1,6 @@
 /* Comunidades como clanes: forma de entrar, número de miembros y mis comunidades (supabase.sql, bloque 16). */
-import { REMOTE, sb } from "./store.js";
+import { cuentaActual, REMOTE, sb } from "./store.js";
+import { conCopia } from "./sinconexion.js";
 import { filas, useCarga } from "./tablas.js";
 import { puede } from "./permisos.js";
 
@@ -14,9 +15,11 @@ export const ingresoDe = (c) => (c && INGRESOS[c.ingreso] ? c.ingreso : "solicit
 /* { idComunidad: nº de miembros aceptados } */
 export async function cuentasMiembros() {
   if (REMOTE) {
-    const { data, error } = await sb.rpc("comunidad_cuentas");
-    if (error) return {};
-    return Object.fromEntries((data || []).map((r) => [r.comunidad, r.miembros]));
+    return conCopia(cuentaActual() + "|comunidad_cuentas", async () => {
+      const { data, error } = await sb.rpc("comunidad_cuentas");
+      if (error) throw error;
+      return Object.fromEntries((data || []).map((r) => [r.comunidad, r.miembros]));
+    }).catch(() => ({}));
   }
   const n = {};
   (await filas("comunidad_miembros", { eq: { estado: "aceptada" }, orden: null })).forEach((m) => { n[m.comunidad] = (n[m.comunidad] || 0) + 1; });
