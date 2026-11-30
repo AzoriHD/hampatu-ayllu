@@ -60,7 +60,7 @@ export default function MapaAvistamientos() {
 
   /* crear el mapa una vez */
   useEffect(() => {
-    const m = L.map(caja.current, { minZoom: ZOOM_MIN, maxZoom: ZOOM_MAX, scrollWheelZoom: false, zoomControl: false, attributionControl: false });
+    const m = L.map(caja.current, { minZoom: ZOOM_MIN, maxZoom: ZOOM_MAX, scrollWheelZoom: true, wheelPxPerZoomLevel: 90, zoomControl: false, attributionControl: false });
     m.fitBounds(REGION, { padding: [20, 20] });
     L.control.zoom({ position: "bottomright", zoomInTitle: Lx("Acercar", "Zoom in"), zoomOutTitle: Lx("Alejar", "Zoom out") }).addTo(m);
     const Todo = L.Control.extend({
