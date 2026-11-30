@@ -1,0 +1,127 @@
+/* Quiénes somos (#nosotros). Usa los colores y tarjetas de styles.css. */
+.nosotros{display:grid;gap:clamp(22px,3vw,34px);margin:18px 0 8px}
+.ns-kicker{font:700 19px/1.2 var(--display);font-stretch:90%;color:var(--need);margin:0 0 6px}
+.ns-h{font:800 clamp(36px,5.2vw,60px)/.94 var(--display);font-stretch:80%;letter-spacing:-.012em;margin:0 0 16px;text-wrap:balance}
+.ns-h2{font:800 clamp(30px,3.8vw,44px)/.98 var(--display);font-stretch:82%;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.nosotros h4{font:750 22px/1.12 var(--display);font-stretch:90%;margin:0 0 6px}
+.nosotros p{margin:0}
+
+/* 1. Qué es */
+.ns-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(24px,3.6vw,46px);position:relative}
+.ns-intro::after{content:"";position:absolute;inset:9px;border:1.5px dashed color-mix(in srgb,var(--muted) 42%,transparent);border-radius:15px;pointer-events:none}
+.ns-intro-txt{display:grid;gap:12px}
+.ns-intro-txt .ns-h{margin-bottom:4px}
+.ns-lede{font-size:clamp(19px,1.9vw,21px);line-height:1.45}
+.ns-intro-txt>p:not(.ns-kicker):not(.ns-lede){color:var(--muted);max-width:56ch}
+.ns-botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;position:relative;z-index:1}
+.ns-botones svg,.ns-sumate svg{width:20px;height:20px;flex:none}
+.ns-sapo{margin:0;display:grid;gap:10px;justify-items:center;background:var(--maiz);border:2px solid var(--edge);border-radius:18px;padding:clamp(16px,2.4vw,28px) clamp(12px,2vw,22px) 14px;position:relative;z-index:1}
+.ns-sapo img{width:min(100%,380px);height:auto;filter:drop-shadow(4px 6px 0 rgb(43 25 11 / .18))}
+.ns-sapo figcaption{font-size:15px;color:var(--muted);text-align:center}
+
+/* 2. Cifras */
+.ns-cifras{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ns-cifras li{display:grid;gap:4px;align-content:start;background:var(--ns-cifra-bg,#2b190b);color:var(--ns-cifra-tx,#fff8e8);border:2px solid var(--edge);border-radius:var(--r);padding:16px 18px 18px;box-shadow:var(--sombra)}
+.ns-cifras b{font:800 clamp(38px,4.4vw,52px)/1 var(--display);font-stretch:82%;color:var(--accent);font-variant-numeric:tabular-nums}
+.ns-cifras span{font-size:15.5px;line-height:1.35}
+
+/* Bloques con cabecera centrada */
+.ns-bloque{display:grid;gap:18px}
+.ns-cabeza{text-align:center;background:var(--manta);border:2px solid var(--edge);border-radius:999px;padding:14px 28px 16px;box-shadow:var(--sombra);justify-self:center;max-width:100%}
+.ns-cabeza .ns-kicker{margin-bottom:2px;font-size:17px}
+.ns-tarjeta{background:var(--manta);border:2px solid var(--edge);border-radius:var(--r);padding:20px 20px 22px;box-shadow:var(--sombra);min-width:0}
+.ns-tarjeta p{color:var(--muted)}
+
+/* 3. Por qué */
+.ns-porque{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ns-rombo{display:block;width:22px;height:22px;margin:2px 0 12px 3px;background:var(--accent);border:2px solid var(--edge);transform:rotate(45deg);border-radius:3px}
+
+/* 4. Qué hacemos */
+.ns-hacemos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ns-hace{text-align:center;padding-top:16px}
+.ns-hace img{width:84px;height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(3px 4px 0 rgb(43 25 11 / .2))}
+
+/* 5. Cómo trabajamos */
+.ns-como{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;scroll-margin-top:calc(var(--top-h) + 18px)}
+.ns-como-txt{display:grid;gap:12px}
+.ns-como-txt>p:not(.ns-kicker){color:var(--muted);max-width:60ch}
+.ns-pasos{list-style:none;counter-reset:p;margin:8px 0 0;padding:0;display:grid;gap:12px}
+.ns-pasos li{counter-increment:p;display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:start}
+.ns-pasos li::before{content:counter(p);grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);font:800 19px/1 var(--display)}
+.ns-pasos b{font:750 19px/1.2 var(--display);font-stretch:92%;padding-top:2px}
+.ns-pasos span{color:var(--muted);font-size:16px}
+.ns-tramos{margin:0;background:var(--maiz);border:2px solid var(--edge);border-radius:18px;padding:16px;display:grid;gap:8px}
+.tramos-svg{width:100%;height:auto;max-height:420px}
+.ns-tramos figcaption{font-size:15px;color:var(--muted);text-align:center}
+.t-cerro{fill:color-mix(in srgb,var(--muted) 55%,var(--maiz));stroke:var(--edge);stroke-width:2;stroke-linejoin:round}
+.t-nieve{fill:var(--manta);stroke:var(--edge);stroke-width:1.5;stroke-linejoin:round}
+.t-agua{fill:none;stroke:var(--offer);stroke-width:9;stroke-linecap:round;opacity:.85}
+.t-cortes path{stroke:var(--edge);stroke-width:2;stroke-dasharray:5 6;fill:none}
+.t-punto{fill:var(--accent);stroke:var(--edge);stroke-width:2}
+.t-num{font:800 15px/1 var(--display);fill:var(--accent-ink)}
+.t-gente circle{fill:var(--ink)}
+.t-rotulos text{font:700 12.5px/1 var(--body);fill:var(--muted);text-anchor:start}
+.t-gente path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+
+/* 6. Quiénes */
+.ns-quienes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ns-quienes li{display:grid;justify-items:center;text-align:center;gap:4px;background:var(--manta);border:2px solid var(--edge);border-radius:var(--r);padding:20px 16px 18px;box-shadow:var(--sombra)}
+.ns-quienes img{width:104px;height:104px;border-radius:50%;border:2px solid var(--edge);margin-bottom:8px;background:var(--maiz)}
+.ns-quienes b{font:750 20px/1.15 var(--display);font-stretch:90%}
+.ns-quienes span{color:var(--muted);font-size:15.5px}
+.ns-nota{text-align:center;background:var(--manta);border:1.5px solid var(--line);border-radius:999px;padding:10px 20px;justify-self:center;max-width:100%}
+
+/* 7. La web */
+.ns-web{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ns-web-a{display:grid;grid-template-columns:46px 1fr 20px;gap:14px;align-items:center;background:var(--manta);border:2px solid var(--edge);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sombra);text-decoration:none;color:var(--ink);transition:transform .12s ease,box-shadow .12s ease}
+.ns-web-a:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--edge)}
+.ns-web-a>svg{width:20px;height:20px;color:var(--muted)}
+.ns-web-a>span:nth-child(2){display:grid;gap:2px;min-width:0}
+.ns-web-a b{font:750 19px/1.15 var(--display);font-stretch:92%}
+.ns-web-a span span{color:var(--muted);font-size:15px;line-height:1.35}
+.ns-web-ic{width:46px;height:46px;border-radius:50%;background:var(--maiz);border:1.5px solid var(--edge);display:grid;place-items:center}
+.ns-web-ic svg{width:24px;height:24px}
+
+/* 8. Súmate */
+.ns-sumate{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;align-items:center;background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);border-radius:22px;padding:42px clamp(20px,3vw,36px) 28px;box-shadow:var(--sombra)}
+.ns-sumate::before{content:"";position:absolute;inset:0 0 auto;height:16px;background:url(/img/faja-tejido.webp) left center/auto 100% repeat-x;border-bottom:2px solid var(--edge)}
+.ns-sumate h3{font:800 clamp(30px,3.6vw,42px)/1 var(--display);font-stretch:82%;margin:0 0 8px}
+.ns-sumate p{max-width:52ch}
+.ns-sumate-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.ns-sumate .btn-linea{color:#2b190b;background:rgb(255 248 232 / .6);border-color:#2b190b}
+.ns-sumate .btn-linea:hover{background:rgb(255 248 232 / .85)}
+.ns-sumate .ns-b-osc{background:#2b190b;color:#fff8e8;border-color:#2b190b;box-shadow:3px 3px 0 rgb(43 25 11 / .35)}
+
+/* Noche: las cifras van sobre el color maíz oscuro */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ns-cifras li{--ns-cifra-bg:var(--maiz);--ns-cifra-tx:var(--ink)}}
+:root[data-theme="dark"] .ns-cifras li{--ns-cifra-bg:var(--maiz);--ns-cifra-tx:var(--ink)}
+
+/* Tamaños */
+@media (max-width:1000px){
+  .ns-hacemos,.ns-quienes,.ns-cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ns-web{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ns-sumate{grid-template-columns:1fr}
+  .ns-sumate-b{justify-content:flex-start}
+}
+@media (max-width:760px){
+  .ns-intro,.ns-como{grid-template-columns:1fr}
+  .ns-sapo{order:-1}
+  .ns-porque,.ns-web{grid-template-columns:1fr}
+  .ns-cabeza{border-radius:22px}
+  .tramos-svg{max-height:300px}
+}
+@media (max-width:460px){
+  .ns-hacemos{grid-template-columns:1fr;gap:12px}
+  .ns-hace{display:grid;grid-template-columns:62px 1fr;column-gap:14px;text-align:left;align-items:start;padding:16px}
+  .ns-hace img{width:62px;margin:0;grid-row:span 2}
+  .ns-hace h4{font-size:20px;margin-top:4px}
+  .ns-quienes{gap:10px}
+  .ns-quienes li{padding:14px 10px}
+  .ns-quienes img{width:76px;height:76px}
+  .ns-quienes b{font-size:17.5px}
+  .ns-quienes span{font-size:14.5px}
+  .ns-cifras{gap:10px}
+  .ns-cifras li{padding:12px 14px 14px}
+  .ns-sumate-b>*{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.ns-web-a{transition:none}}
