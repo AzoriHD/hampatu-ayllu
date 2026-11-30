@@ -211,7 +211,7 @@ export default function About() {
           <h3 className="ns-h2">{en ? "No one who looks after a stream is alone" : "Quien cuida una quebrada no está solo"}</h3>
         </header>
         <ul className="ns-quienes">
-          {QUIENES.map((q) => { const [h, txt] = L(q); return <li key={q.img}><img src={`/img/avatares/${q.img}.webp`} alt="" loading="lazy" /><b>{h}</b><span>{txt}</span></li>; })}
+          {QUIENES.map((q) => { const [h, txt] = L(q); return <li key={q.img}><img src={`/img/avatares/${q.img}.webp?v=2`} alt="" loading="lazy" /><b>{h}</b><span>{txt}</span></li>; })}
         </ul>
         <p className="ns-nota">{en ? <>We also work with organisations that support the project. <a href="#entidades">See the partners</a>.</> : <>Además nos acompañan organizaciones que apoyan el proyecto. <a href="#entidades">Ver entidades colaboradoras</a>.</>}</p>
       </div>
