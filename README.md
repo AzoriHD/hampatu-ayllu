@@ -273,7 +273,12 @@ La web es también una app (PWA): se instala gratis desde la propia web, sin tie
   Sin conexión, o con señal tan débil que la respuesta no llega en unos segundos, se enseña lo guardado y una franja
   bajo la barra de arriba dice desde cuándo es (`src/components/SinConexion.jsx`). Solo está lo que se abrió alguna vez
   con cobertura. Las fotos públicas se guardan en el service worker (caché `fotos-hampatu`, máximo 400). Lo guardado va
-  por cuenta y se borra al salir de ella. Publicar y responder aún necesitan conexión (fase 2: dejarlo en cola).
+  por cuenta y se borra al salir de ella.
+- Modo sin conexión (fase 2, enviar): avisos (con fotos), respuestas, avistamientos (con fotos) y mensajes que se
+  publican sin cobertura esperan en una cola en el móvil (`src/lib/pendientes.js`, IndexedDB) y se enseñan ya, marcados
+  «Pendiente de enviar». Al volver la señal se mandan solos, en orden (al abrir la app, al volver la conexión y cada
+  30 s). Avisos y respuestas llevan su id, así que repetir un envío no los duplica. Si la base de datos rechaza uno
+  (no por la red), la franja de arriba deja reintentarlo o descartarlo.
 - Iconos en `public/icon-*.png`, capturas para la ventana de instalación en `public/img/app-*.webp`
   y la imagen para compartir el enlace (WhatsApp, Facebook…) en `public/og.jpg`.
 

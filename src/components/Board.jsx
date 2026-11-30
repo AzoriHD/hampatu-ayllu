@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../AppContext.jsx";
 import { COORD, COORD_MSG, ES, P, TA, TD } from "../data/constants.js";
-import { newId, store, uploadPhoto } from "../lib/store.js";
+import { newId, publicar, store } from "../lib/store.js";
 import { deYmd, plural, shrink, simboloDe, str, ymd } from "../lib/utils.js";
 import ZonaRail from "./Rail.jsx";
 import { BoardHeader } from "./Headers.jsx";
@@ -112,12 +112,11 @@ export function PostForm({ preset, enfocar, onDone, onCancel }) {
     if (!d.titulo) { setM("Escribe un título para el aviso."); el.titulo.focus(); return; }
     if (!d.firma) { setM("Firma el aviso para que sepan quién lo publica."); el.firma.focus(); return; }
     if (COORD.test(d.titulo + " " + d.texto + " " + (d.zonaOtra || "") + " " + (d.lugar || ""))) { setM(COORD_MSG); return; }
+    /* Sin cobertura se queda en el móvil y se publica solo al volver la señal (lib/pendientes.js) */
     write(setM, async () => {
-      const ids = [];
-      for (const p of fotos.slice(0, 3)) ids.push(await uploadPhoto(p.blob));
-      if (ids.length) d.fotos = ids;
-      try { await store.set("avisos", newId(), d); }
-      catch (e) { if (ids.length && e.code === "quota_exceeded") throw { code: "foto_grande" }; throw e; }
+      const blobs = fotos.slice(0, 3).map((p) => p.blob);
+      try { await publicar("avisos", newId(), d, blobs); }
+      catch (e) { if (blobs.length && e.code === "quota_exceeded") throw { code: "foto_grande" }; throw e; }
     }, () => { keepFirma(d.firma); onDone(d); });
   };
 
@@ -229,6 +228,7 @@ export function Post({ a, votos, mio }) {
         {tp === "avistamiento" && ES[a.estado] && <span className="tag">{t(ES[a.estado])}</span>}
         {a.verificada && <span className="tag tag-ok">{t("Foto verificada")}</span>}
         {a.ejemplo && <span className="tag tag-ej">{t("Ejemplo")}</span>}
+        {a.pendiente && <Pendiente />}
         {privadoDe(c, "avisos") && <span className="tag tag-candado"><Svg width="2.2" d={CANDADO} />{en ? "Members only" : "Solo miembros"}</span>}
         {pasado &&<span className="tag tag-pasado">{t("Ya pasó")}</span>}
         <span className="when">{ago(a.ts)}</span>
@@ -265,7 +265,7 @@ export function Post({ a, votos, mio }) {
         {canEdit && canPost && tp === "avistamiento" && fotos.length > 0 && a.estado !== "muerto" && (
           <button type="button" className="linkbtn" id={"v-" + id} onClick={() => verificar(!a.verificada)}>{t(a.verificada ? "Quitar verificación" : "Marcar foto verificada")}</button>
         )}
-        {puedeBorrar && <DelBtns k={"aviso:" + id} />}
+        {puedeBorrar && !a.pendiente && <DelBtns k={"aviso:" + id} />}
       </div>
       {notaMp && <p className="meta nota-mp" role="status">{en ? "This is a sample post: there is nobody to write to. On real posts this opens a private chat with whoever posted it." : "Es un aviso de ejemplo: no hay nadie a quien escribir. En los avisos de verdad abre un chat privado con quien lo publicó."}</p>}
       {compartir && (
@@ -282,8 +282,8 @@ export function Post({ a, votos, mio }) {
           {rs.map((r) => (
             <div className="resp" key={r.id}>
               <p>{r.texto}</p>
-              <p className="meta"><Autor by={r.by} firma={r.firma} />{" · " + ago(r.ts)}</p>
-              {canPost && (canEdit || r.by === uid) && <DelBtns k={"resp:" + r.id} />}
+              <p className="meta"><Autor by={r.by} firma={r.firma} />{" · " + ago(r.ts)}{r.pendiente && <> <Pendiente /></>}</p>
+              {canPost && (canEdit || r.by === uid) && !r.pendiente && <DelBtns k={"resp:" + r.id} />}
             </div>
           ))}
           {canPost ? <ReplyForm id={id} /> : <button type="button" className="linkbtn" onClick={() => pedirCuenta("Para responder necesitas una cuenta. Es gratis y tarda un minuto.")}>{t("Entra para responder")}</button>}
@@ -294,6 +294,12 @@ export function Post({ a, votos, mio }) {
 }
 
 const JOIN_TIPOS = ["evento", "ofrecemos", "necesitamos"];
+
+/* Publicado sin cobertura: espera en el móvil y se envía solo (lib/pendientes.js) */
+function Pendiente() {
+  const { en } = useApp();
+  return <span className="tag tag-pendiente" title={en ? "Saved on this phone. It will be sent by itself when there is signal." : "Guardado en este móvil. Se enviará solo cuando haya cobertura."}>{en ? "Waiting for signal" : "Pendiente de enviar"}</span>;
+}
 
 function ReplyForm({ id }) {
   const { t, uid, firma, keepFirma, write, setMsg } = useApp();
@@ -306,7 +312,7 @@ function ReplyForm({ id }) {
     if (!d.texto) { el[0].focus(); return; }
     if (!d.firma) { setMsg("Firma la respuesta para que sepan quién contesta."); el[1].focus(); return; }
     if (COORD.test(d.texto)) { setMsg(COORD_MSG); return; }
-    write(setMsg, () => store.set("respuestas", newId(), d), () => { keepFirma(d.firma); setTexto(""); });
+    write(setMsg, () => publicar("respuestas", newId(), d), () => { keepFirma(d.firma); setTexto(""); });
   };
   return (
     <form className="reply" noValidate onSubmit={enviar}>

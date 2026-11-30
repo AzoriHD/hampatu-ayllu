@@ -6,7 +6,8 @@
  * con Supabase Realtime. Sin Supabase (demostración) se guardan en este navegador.
  */
 import { useSyncExternalStore } from "react";
-import { ensureUid, REMOTE, sb } from "./store.js";
+import { ensureUid, REMOTE, sb, uidCuenta } from "./store.js";
+import { enviarOEncolar, pendientesDe, registrarTipo } from "./pendientes.js";
 import { esDeRed, guardarLuego, leerCopia, redFallo, redOk, usandoCopia } from "./sinconexion.js";
 
 const KEY = "hampatu-mensajes";
@@ -25,7 +26,9 @@ function guardarLocal(l) { try { localStorage.setItem(KEY, JSON.stringify(l.slic
 const orden = (a, b) => String(a.created_at).localeCompare(String(b.created_at));
 /* Con Supabase, las conversaciones se guardan también en el móvil para leerlas sin conexión */
 const copia = () => yo + "|mensajes";
-const guardarLista = () => { if (REMOTE && yo) guardarLuego(copia(), () => lista); };
+const guardarLista = () => { if (REMOTE && yo) guardarLuego(copia(), () => lista.filter((m) => !m.pendiente)); };
+/* Los que esperan en la cola (sin conexión) se enseñan al final, marcados como pendientes */
+const conPendientes = () => pendientesDe("mensaje").filter((i) => i.uid === yo).forEach(mostrar);
 function poner(m) {
   const i = lista.findIndex((x) => x.id === m.id);
   if (i >= 0) lista[i] = { ...lista[i], ...m }; else { lista.push(m); lista.sort(orden); }
@@ -48,12 +51,12 @@ export function iniciarMensajes(uid) {
     .then(({ data, error }) => {
       if (!vivo) return;
       if (error) { if (esDeRed(error)) redFallo(); return; }
-      llego = true; redOk(); lista = data || []; emit(); guardarLista();
+      llego = true; redOk(); lista = data || []; conPendientes(); emit(); guardarLista();
     }, () => { if (vivo) redFallo(); });
   /* Primero lo guardado en el móvil (abre al momento, también sin conexión); luego lo de la red */
   leerCopia(copia()).then((g) => {
     if (!vivo || llego || !g || !Array.isArray(g.d)) return;
-    lista = g.d; emit();
+    lista = g.d; conPendientes(); emit();
     if (navigator.onLine === false) usandoCopia(g.t);
   });
   pedir();
@@ -73,8 +76,28 @@ export function iniciarMensajes(uid) {
   };
 }
 
+function mostrar(item) {
+  if (item.uid !== yo || lista.some((m) => m.id === item.id)) return;
+  lista.push({ ...item.datos.fila, id: item.id, de: item.uid, leido: false, created_at: new Date(item.creado).toISOString(), pendiente: true });
+  lista.sort(orden); emit();
+}
+function quitar(item) { lista = lista.filter((m) => m.id !== item.id); emit(); }
+if (REMOTE) {
+  registrarTipo("mensaje", {
+    mostrar, quitar,
+    enviar: async (item) => { await enviarAhora(item.datos.fila); quitar(item); },
+  });
+}
+async function enviarAhora(fila) {
+  const { data, error } = await sb.from("mensajes").insert(fila).select(CAMPOS).single();
+  if (error) throw error;
+  poner(data);
+  return data;
+}
+/* Sin conexión se queda en el móvil y se envía solo al volver la cobertura (pendientes.js) */
 export async function enviarMensaje(para, texto, ref, nombre) {
-  const de = await ensureUid();
+  const de = REMOTE ? uidCuenta() : await ensureUid();
+  if (!de) throw { code: "cuenta" };
   texto = String(texto || "").trim().slice(0, 2000);
   if (!texto) throw { code: "vacio" };
   if (!para || para === de) throw { code: "42501" };
@@ -84,10 +107,7 @@ export async function enviarMensaje(para, texto, ref, nombre) {
     const l = leerLocal(); l.push(m); guardarLocal(l); poner(m);
     return m;
   }
-  const { data, error } = await sb.from("mensajes").insert(fila).select(CAMPOS).single();
-  if (error) throw error;
-  poner(data);
-  return data;
+  return enviarOEncolar("mensaje", de, { fila }, [], () => enviarAhora(fila));
 }
 
 /* Marca como leídos los mensajes que «otro» le mandó a esta cuenta */

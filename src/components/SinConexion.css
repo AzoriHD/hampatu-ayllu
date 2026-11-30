@@ -17,3 +17,10 @@
 :root[data-theme="dark"] .sin-red{background:#f0b448;color:#22150a}
 :root[data-theme="dark"] .sin-red strong,:root[data-theme="dark"] .sin-red svg{color:#22150a}
 :root[data-theme="dark"] .sin-red.volvio{background:#9fc98d;color:#1a1109}
+.sin-red .linkbtn{color:inherit;text-decoration:underline;font-weight:700}
+.sin-red.fallo{background:#7a2a12;color:#fff}
+.sin-red.fallo strong,.sin-red.fallo svg{color:#fff}
+.sin-red-cola{font-weight:700}
+/* «Pendiente de enviar» en avisos, respuestas, avistamientos y mensajes */
+.tag.tag-pendiente,.avist-estado.pendiente{border:1.5px dashed var(--need);color:var(--need);background:transparent;font-weight:700}
+.chat-pendiente{font-weight:700}

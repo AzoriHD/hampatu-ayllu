@@ -9,8 +9,9 @@
  * Sin Supabase (demostración) se guardan en este navegador.
  */
 import { useSyncExternalStore } from "react";
-import { ensureUid, REMOTE, sb } from "./store.js";
-import { conCopia, guardarLuego } from "./sinconexion.js";
+import { ensureUid, REMOTE, sb, uidCuenta } from "./store.js";
+import { conCopia, esDeRed, guardarLuego } from "./sinconexion.js";
+import { enviarOEncolar, pendientesDe, registrarTipo } from "./pendientes.js";
 
 export const ESTADOS = {
   nuevo: ["Nuevo", "New"],
@@ -25,7 +26,7 @@ let cargado = false;
 let ultima = "";
 const copiaDe = (uid, admin) => (uid || "anon") + "|avistamientos|" + (admin ? "todos" : "mios");
 /* Tras enviar, cambiar o borrar, lo guardado en el móvil se pone al día */
-const guardarLista = () => { if (REMOTE && ultima) guardarLuego(ultima, () => lista, 500); };
+const guardarLista = () => { if (REMOTE && ultima) guardarLuego(ultima, () => lista.filter((a) => !a.pendiente), 500); };
 const subs = new Set();
 function emit() { lista = lista.slice(); subs.forEach((f) => f()); }
 export function useAvistamientos() {
@@ -52,6 +53,7 @@ export async function cargarAvistamientos(uid, admin) {
       return data;
     });
     ultima = copiaDe(uid, admin);
+    pendientesDe("avistamiento").forEach(mostrar);
   }
   cargado = true; emit();
 }
@@ -62,14 +64,45 @@ function blobADataUrl(blob) {
 }
 
 /* Las fotos ya llegan pasadas por shrink(): sin los datos de ubicación del móvil. */
+/* Sin conexión se queda en el móvil (con sus fotos) y se envía solo al volver la cobertura (pendientes.js).
+   Devuelve { pendiente: true } si quedó en la cola. */
+function mostrar(item) {
+  if (lista.some((a) => a.id === item.id)) return;
+  const urls = (item.fotos || []).map((b) => URL.createObjectURL(b));
+  const fila = { id: item.id, by: item.uid, created_at: new Date(item.creado).toISOString(), estado: "nuevo",
+    data: { ...item.datos.d, fotos: [] }, fotosLocales: urls, pendiente: true };
+  lista = [fila].concat(lista); emit();
+}
+function quitar(item) {
+  const f = lista.find((a) => a.id === item.id);
+  if (f) (f.fotosLocales || []).forEach((u) => URL.revokeObjectURL(u));
+  lista = lista.filter((a) => a.id !== item.id); emit();
+}
+if (REMOTE) {
+  registrarTipo("avistamiento", {
+    mostrar,
+    quitar,
+    enviar: async (item) => { await enviarAhora(item.datos.d, item.fotos || []); quitar(item); },
+  });
+}
 export async function enviarAvistamiento(d, blobs) {
+  if (!REMOTE) return enviarAhora(d, blobs);
+  const uid = uidCuenta();
+  if (!uid) throw { code: "cuenta" };
+  const fotos = blobs.slice(0, 3);
+  return enviarOEncolar("avistamiento", uid, { d }, fotos, () => enviarAhora(d, fotos));
+}
+async function enviarAhora(d, blobs) {
   const uid = await ensureUid();
   const fotos = [];
   for (const b of blobs.slice(0, 3)) {
     if (!REMOTE) { fotos.push(await blobADataUrl(b)); continue; }
     const path = uid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + ".jpg";
     const { error } = await sb.storage.from("avistamientos").upload(path, b, { contentType: "image/jpeg" });
-    if (error) throw { code: "foto" };
+    if (error) {
+      if (fotos.length) sb.storage.from("avistamientos").remove(fotos).catch(() => {});
+      throw esDeRed(error) ? error : { code: "foto" };
+    }
     fotos.push(path);
   }
   const data = { ...d, fotos, by: uid };

@@ -146,7 +146,8 @@ function Hilo({ otro, conv }) {
                     : <span className="chat-ref">{en ? "About · " : "Sobre · "}<b>{x.ref.titulo}</b></span>
                 )}
                 <p>{x.texto}</p>
-                <span className="chat-hora">{hora(x.created_at, lang)}{mio && x === ultimoMio && <> · {x.leido ? (en ? "Read" : "Leído") : (en ? "Sent" : "Enviado")}</>}</span>
+                <span className="chat-hora">{hora(x.created_at, lang)}{mio && x.pendiente ? <> · <b className="chat-pendiente">{en ? "Waiting for signal" : "Pendiente de enviar"}</b></>
+                  : mio && x === ultimoMio && <> · {x.leido ? (en ? "Read" : "Leído") : (en ? "Sent" : "Enviado")}</>}</span>
               </div>
             </div>
           );

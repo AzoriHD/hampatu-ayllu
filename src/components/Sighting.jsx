@@ -42,12 +42,17 @@ export default function Sighting() {
         </div>
       ) : enviado ? (
         <div className="caja visto-ok" role="status">
-          <h3 className="sub">{en ? "Thank you! Sighting sent" : "¡Gracias! Avistamiento enviado"}</h3>
-          <p>{en ? "The coordination team will check it. You can follow its status below." : "La coordinación lo revisará. Abajo puedes ver cómo va."}</p>
+          {enviado === "pendiente" ? <>
+            <h3 className="sub">{en ? "Thank you! Saved on this phone" : "¡Gracias! Guardado en este móvil"}</h3>
+            <p>{en ? "There is no signal now. It will be sent by itself, with its photos, as soon as there is coverage. You don't need to do anything, just open the app when you have signal." : "Ahora no hay cobertura. Se enviará solo, con sus fotos, en cuanto haya señal. No tienes que hacer nada: basta con abrir la app cuando tengas cobertura."}</p>
+          </> : <>
+            <h3 className="sub">{en ? "Thank you! Sighting sent" : "¡Gracias! Avistamiento enviado"}</h3>
+            <p>{en ? "The coordination team will check it. You can follow its status below." : "La coordinación lo revisará. Abajo puedes ver cómo va."}</p>
+          </>}
           <button className="btn-ghost" type="button" onClick={() => setEnviado(false)}>{en ? "Send another one" : "Mandar otro"}</button>
         </div>
       ) : (
-        <SightingForm onDone={() => { setEnviado(true); document.getElementById("v-visto")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+        <SightingForm onDone={(pendiente) => { setEnviado(pendiente ? "pendiente" : true); document.getElementById("v-visto")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
       )}
 
       {meta.cuenta && meta.admin && <Recibidos lista={lista} />}
@@ -129,10 +134,11 @@ function SightingForm({ onDone }) {
     if (!fotos.length) { setM("Añade al menos una foto del sapo."); el.fotos.focus(); return; }
     if (d.lat == null && !d.lugar) { setM("Usa tu ubicación o escribe dónde lo viste."); el.lugar.focus(); return; }
     if (!d.firma) d.firma = str((perfilDe(uid) || {}).nombre, 60);
-    write(setM, () => enviarAvistamiento(d, fotos.map((p) => p.blob)), () => {
+    let pendiente = false;
+    write(setM, async () => { const r = await enviarAvistamiento(d, fotos.map((p) => p.blob)); pendiente = !!(r && r.pendiente); }, () => {
       if (d.firma) keepFirma(d.firma);
       fotos.forEach((p) => URL.revokeObjectURL(p.url)); setFotos([]);
-      onDone();
+      onDone(pendiente);
     });
   };
 
@@ -229,7 +235,9 @@ function Avist({ a, admin }) {
     <li className={"avist e-" + est}>
       <div className="avist-cab">
         <strong>{cuandoTexto(d.fecha, d.hora, lang)}</strong>
-        <span className="avist-estado">{ESTADOS[est][en ? 1 : 0]}</span>
+        {a.pendiente
+          ? <span className="avist-estado pendiente">{en ? "Waiting for signal" : "Pendiente de enviar"}</span>
+          : <span className="avist-estado">{ESTADOS[est][en ? 1 : 0]}</span>}
       </div>
       <p className="meta">
         {[d.firma, ES[d.estado] ? t(ES[d.estado]) : "", d.cuantos > 1 ? d.cuantos + (en ? " toads" : " sapos") : ""].filter(Boolean).join(" · ")}
@@ -242,7 +250,8 @@ function Avist({ a, admin }) {
       )}
       {d.nota && <p className="avist-nota">{d.nota}</p>}
       {(d.fotos || []).length > 0 && <div className="avist-fotos">{d.fotos.map((p, i) => <FotoPrivada key={p} path={p} i={i} />)}</div>}
-      {admin && (
+      {(a.fotosLocales || []).length > 0 && <div className="avist-fotos">{a.fotosLocales.map((u, i) => <span key={u} className="avist-foto"><img src={u} alt={t("Foto") + " " + (i + 1)} /></span>)}</div>}
+      {admin && !a.pendiente && (
         <>
           {d.contacto && <p className="meta">{en ? "Contact: " : "Contacto: "}{wa ? <a href={wa} target="_blank" rel="noopener noreferrer">{d.contacto}</a> : d.contacto}</p>}
           <div className="row avist-acciones">

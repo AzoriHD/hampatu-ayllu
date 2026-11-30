@@ -17,6 +17,7 @@ import { useSyncExternalStore } from "react";
 import { createClient } from "@supabase/supabase-js";
 import SEED from "../data/seed.js";
 import { borrarCopiasDe, esDeRed, guardarLuego, leerCopia, redFallo, redOk, sinRed, usandoCopia } from "./sinconexion.js";
+import { cuentaDeCola, enviarOEncolar, pendientesDe, procesar, registrarTipo } from "./pendientes.js";
 
 export const COLS = ["comunidades", "avisos", "respuestas", "fechas", "votos", "apuntes", "perfiles"];
 const KEY = "hampatu-react-v1";
@@ -58,6 +59,8 @@ export function useData() { return useSyncExternalStore(subscribe, getSnapshot);
 export function useMeta() { return useSyncExternalStore(subscribe, () => meta); }
 /* Para guardar en el móvil lo de cada cuenta por separado (sinconexion.js) */
 export const cuentaActual = () => meta.uid || "anon";
+/* La cuenta abierta, sin preguntar a la red (para dejar cosas en la cola sin conexión) */
+export const uidCuenta = () => (meta.cuenta ? meta.uid : null);
 
 let counter = 0;
 export function newId() { return "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + (++counter); }
@@ -104,7 +107,13 @@ if (!REMOTE) {
 /* Sin conexión: lo último que se cargó se guarda en el móvil y se enseña mientras no llegue nada nuevo */
 const COPIA = "todos|docs";
 let deRed = false;
-const guardarDocs = () => guardarLuego(COPIA, () => state);
+/* Lo pendiente de enviar no se guarda aquí: ya está en la cola (pendientes.js) */
+const sinPendientes = () => {
+  const o = {};
+  COLS.forEach((c) => { o[c] = {}; Object.entries(state[c]).forEach(([id, d]) => { if (!d.pendiente) o[c][id] = d; }); });
+  return o;
+};
+const guardarDocs = () => guardarLuego(COPIA, sinPendientes);
 async function loadAll() {
   const out = vacio(), step = 1000;
   for (let from = 0; ; from += step) {
@@ -114,6 +123,7 @@ async function loadAll() {
     if (data.length < step) break;
   }
   state = out;
+  pendientesDe("doc").forEach(mostrarDoc);
   deRed = true;
   guardarDocs();
   redOk(true);
@@ -141,6 +151,7 @@ async function leerSesion(session) {
     else guardarJSON(ADMIN + u.id, admin);
   }
   setMeta({ uid: cuenta ? u.id : null, email: cuenta ? u.email || "" : "", cuenta, admin });
+  if (cuenta) procesar();
   if (cuenta) asegurarPerfil(u.id, (u.user_metadata && u.user_metadata.nombre) || "").catch(() => {});
 }
 
@@ -176,6 +187,7 @@ if (REMOTE) {
     if (!g || !g.d || deRed) return;
     COLS.forEach((c) => { g.d[c] = g.d[c] || {}; });
     state = g.d;
+    pendientesDe("doc").forEach(mostrarDoc);
     usandoCopia(g.t);
     setMeta({ status: "ready" });
   });
@@ -254,6 +266,50 @@ const remote = {
 
 export const store = REMOTE ? remote : local;
 
+/* ---------- publicar también sin conexión (avisos y respuestas) ----------
+   Sin cobertura se guarda en el móvil y se envía solo al volver (pendientes.js). Con el mismo id,
+   así que enviarlo dos veces no lo duplica. Devuelve { pendiente: true } si quedó en la cola. */
+const urlsLocales = {};
+function mostrarDoc(item) {
+  const { col, id, d } = item.datos;
+  if (!state[col] || (state[col][id] && !state[col][id].pendiente)) return;
+  if (!urlsLocales[item.id]) urlsLocales[item.id] = (item.fotos || []).map((b) => URL.createObjectURL(b));
+  const x = { ...d, pendiente: true };
+  if (urlsLocales[item.id].length) x.fotos = urlsLocales[item.id];
+  state[col][id] = x; emit();
+}
+function soltarUrls(item) { (urlsLocales[item.id] || []).forEach((u) => URL.revokeObjectURL(u)); delete urlsLocales[item.id]; }
+async function enviarDoc(col, id, d, fotos) {
+  const x = { ...d };
+  const urls = [];
+  for (const b of fotos || []) urls.push(await uploadPhoto(b));
+  if (urls.length) x.fotos = urls;
+  await remote.set(col, id, x);
+}
+if (REMOTE) {
+  cuentaDeCola(() => (meta.cuenta ? meta.uid : null));
+  registrarTipo("doc", {
+    mostrar: mostrarDoc,
+    enviar: async (item) => { const { col, id, d } = item.datos; await enviarDoc(col, id, d, item.fotos); soltarUrls(item); },
+    quitar: (item) => {
+      const { col, id } = item.datos;
+      if (state[col] && state[col][id] && state[col][id].pendiente) { delete state[col][id]; emit(); }
+      soltarUrls(item);
+    },
+  });
+}
+export async function publicar(col, id, d, fotos = []) {
+  if (!REMOTE) {
+    const urls = [];
+    for (const b of fotos) urls.push(await uploadPhoto(b));
+    await local.set(col, id, urls.length ? { ...d, fotos: urls } : d);
+    return {};
+  }
+  if (!meta.cuenta || !meta.uid) throw { code: "cuenta" };
+  const x = { ...d, by: d.by || meta.uid };
+  return enviarOEncolar("doc", meta.uid, { id, col, d: x }, fotos, () => enviarDoc(col, id, x, fotos), 20000);
+}
+
 /* Admin: remove every example (ids "ej-…", and sign-ups "…__ej-u…"). */
 const esEjemplo = (id) => id.startsWith("ej-") || id.includes("__ej-u");
 export async function borrarEjemplos() {
@@ -276,7 +332,7 @@ export async function uploadPhoto(blob) {
     const uid = await ensureUid();
     const path = uid + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + (blob.type === "image/png" ? ".png" : ".jpg");
     const { error } = await sb.storage.from("fotos").upload(path, blob, { contentType: blob.type || "image/jpeg", cacheControl: "31536000" });
-    if (error) throw { code: "foto" };
+    if (error) throw esDeRed(error) ? error : { code: "foto" };
     return sb.storage.from("fotos").getPublicUrl(path).data.publicUrl;
   }
   return new Promise((res, rej) => {
