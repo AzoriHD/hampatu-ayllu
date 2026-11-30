@@ -41,15 +41,6 @@ function leer(clave, porDefecto) {
 function guardar(clave, valor) {
   try { localStorage.setItem(clave, valor); } catch (e) { /* ignore */ }
 }
-/* Quien entra por primera vez a la web sin un enlace a una sección ve primero «Quiénes somos» */
-function primeraVisita() {
-  if (window.location.hash) return false;
-  const nueva = !leer("hampatu-visitado", "");
-  guardar("hampatu-visitado", "1");
-  return nueva;
-}
-/* Se mira una sola vez al cargar (React puede llamar dos veces al estado inicial) */
-const PRIMERA_VISITA = primeraVisita();
 function idiomaInicial() {
   const v = leer("hampatu-lang", "");
   if (v === "es" || v === "en") return v;
@@ -100,7 +91,8 @@ export default function App() {
   const [perfil, setPerfil] = useState(() => { const id = perfilDelHash(); return id ? { id, k: 0 } : null; });
   /* Ficha abierta de un proyecto o una comunidad, o proyecto al que donar: {tipo, id, k} */
   const [detalle, setDetalle] = useState(() => { const d = detalleDelHash(); return d ? { ...d, k: 0 } : null; });
-  const [view, setView] = useState(() => (perfilDelHash() ? "perfil" : detalleDelHash() ? detalleDelHash().tipo : inicioAviso ? "tablon" : PRIMERA_VISITA ? "nosotros" : viewOf(window.location.hash)));
+  /* Quien entra a la web sin un enlace a una sección ve primero «Quiénes somos» (la app instalada abre en el tablón) */
+  const [view, setView] = useState(() => (perfilDelHash() ? "perfil" : detalleDelHash() ? detalleDelHash().tipo : inicioAviso ? "tablon" : !window.location.hash && !esApp ? "nosotros" : viewOf(window.location.hash)));
   const [zona, setZona] = useState("");
   const [q, setQ] = useState("");
   const [abiertos, setAbiertos] = useState(() => (inicioAviso ? { [inicioAviso]: 1 } : {}));
