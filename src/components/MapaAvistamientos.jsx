@@ -13,13 +13,18 @@ import { useL } from "./Kit.jsx";
 
 const COLOR = { nuevo: "#e0951a", revisado: "#7a5fb0", confirmado: "#2f7d46", descartado: "#8c8070" };
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+/* [dirección, créditos, último zoom con imágenes reales]. Se puede acercar hasta ZOOM_MAX en todos los fondos:
+   pasado el último zoom real, Leaflet agranda ese mosaico en vez de mostrar «Map data not yet available». */
 const FONDOS = {
-  relieve: ["https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", OSM + ', <a href="https://opentopomap.org">OpenTopoMap</a>', 17],
-  calles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", OSM, 19],
-  satelite: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "Imágenes &copy; Esri", 18],
+  relieve: ["https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", OSM + ', <a href="https://opentopomap.org">OpenTopoMap</a>', 15],
+  calles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", OSM, 18],
+  satelite: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "Imágenes &copy; Esri", 16],
 };
-const CENTRO = [-9.3, -77.6]; /* Áncash, si aún no hay puntos */
-const ZOOM_PUNTO = 14;
+const ZOOM_MAX = 21;
+const ZOOM_MIN = 5;
+/* Vista por defecto: Cordillera Blanca y alrededores (Áncash), donde está el Huascarán */
+const REGION = [[-10.2, -78.3], [-8.4, -76.9]];
+const ZOOM_PUNTO = 13;
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const icono = (c, sel) => L.divIcon({ className: "mapa-pin-w", html: '<span class="mapa-pin' + (sel ? " sel" : "") + '" style="--c:' + c + '"></span>', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] });
 const fechaCorta = (f, lang) => { const d = new Date(f + "T12:00:00"); return isNaN(d) ? "" : d.toLocaleDateString(lang === "en" ? "en-GB" : "es-PE", { day: "numeric", month: "short", year: "numeric" }); };
@@ -46,7 +51,8 @@ export default function MapaAvistamientos() {
   const n = (e) => conPunto.filter((a) => a.estado === e).length;
 
   const encuadrar = () => {
-    const m = mapa.current; if (!m || !vis.length) return;
+    const m = mapa.current; if (!m) return;
+    if (!vis.length) { m.fitBounds(REGION, { padding: [20, 20] }); return; }
     const pts = vis.map((a) => [+a.data.lat, +a.data.lng]);
     if (pts.length === 1) m.setView(pts[0], ZOOM_PUNTO); else m.fitBounds(pts, { padding: [40, 40], maxZoom: ZOOM_PUNTO });
   };
@@ -54,7 +60,8 @@ export default function MapaAvistamientos() {
 
   /* crear el mapa una vez */
   useEffect(() => {
-    const m = L.map(caja.current, { center: CENTRO, zoom: 8, scrollWheelZoom: false, zoomControl: false, attributionControl: false });
+    const m = L.map(caja.current, { minZoom: ZOOM_MIN, maxZoom: ZOOM_MAX, scrollWheelZoom: false, zoomControl: false, attributionControl: false });
+    m.fitBounds(REGION, { padding: [20, 20] });
     L.control.zoom({ position: "bottomright", zoomInTitle: Lx("Acercar", "Zoom in"), zoomOutTitle: Lx("Alejar", "Zoom out") }).addTo(m);
     const Todo = L.Control.extend({
       onAdd() {
@@ -82,8 +89,8 @@ export default function MapaAvistamientos() {
   useEffect(() => {
     const m = mapa.current; if (!m) return;
     if (base.current) base.current.remove();
-    const [url, attribution, maxZoom] = FONDOS[fondo];
-    base.current = L.tileLayer(url, { attribution, maxZoom }).addTo(m);
+    const [url, attribution, maxNativeZoom] = FONDOS[fondo];
+    base.current = L.tileLayer(url, { attribution, maxNativeZoom, maxZoom: ZOOM_MAX, minZoom: ZOOM_MIN }).addTo(m);
     caja.current.dataset.fondo = fondo;
   }, [fondo]);
 
