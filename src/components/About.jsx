@@ -130,7 +130,9 @@ export default function About() {
           </div>
         </div>
         <figure className="ns-sapo">
-          <img src="/img/morfo-verde-v2.webp" width="736" height="486" alt={en ? "Peruvian harlequin toad, green and black form" : "Sapo arlequín peruano, forma verde y negra"} />
+          {/* Dibujo del sapo: el amarillo de día y el verde de noche (el CSS enseña el que toca según el tema) */}
+          <img className="logo-tema logo-claro" src="/img/sapo-frente.webp?v=2" width="380" height="294" alt={en ? "Drawing of the Peruvian harlequin toad, yellow and brown form" : "Dibujo del sapo arlequín peruano, forma amarilla y marrón"} />
+          <img className="logo-tema logo-noche" src="/img/sapo-frente-noche.webp" width="380" height="294" alt={en ? "Drawing of the Peruvian harlequin toad, green and black form" : "Dibujo del sapo arlequín peruano, forma verde y negra"} />
           <figcaption><i>Atelopus peruensis</i> · {en ? "Peruvian harlequin toad" : "sapo arlequín peruano"}</figcaption>
         </figure>
       </div>

@@ -16,7 +16,7 @@
 .ns-botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;position:relative;z-index:1}
 .ns-botones svg,.ns-sumate svg{width:20px;height:20px;flex:none}
 .ns-sapo{margin:0;display:grid;gap:10px;justify-items:center;background:var(--maiz);border:2px solid var(--edge);border-radius:18px;padding:clamp(16px,2.4vw,28px) clamp(12px,2vw,22px) 14px;position:relative;z-index:1}
-.ns-sapo img{width:100%;height:auto;filter:drop-shadow(4px 6px 0 rgb(43 25 11 / .18))}
+.ns-sapo img{width:min(100%,380px);height:auto;filter:drop-shadow(4px 6px 0 rgb(43 25 11 / .18))}
 .ns-sapo figcaption{font-size:15px;color:var(--muted);text-align:center}
 
 /* 2. Cifras */
