@@ -9,8 +9,8 @@
  * Lo guardado va por cuenta (uid): cada persona ve solo lo que la base de datos le deja ver.
  * Al salir de la cuenta se borra lo suyo de este móvil.
  *
- * Fase 2 (pendiente): dejar acciones en cola (avisos, respuestas, avistamientos) y enviarlas
- * solas al volver la cobertura.
+ * Fase 2: lo que se publica sin conexión (avisos, respuestas, avistamientos, mensajes) espera en una
+ * cola en el móvil y se envía solo al volver la cobertura (pendientes.js).
  */
 import { useSyncExternalStore } from "react";
 
@@ -38,6 +38,8 @@ export function useConexion() {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => estado);
 }
 export const sinRed = () => estado.sinRed;
+/* Para quien quiera enterarse de los cambios de conexión (la cola de envíos) */
+export function alCambiarConexion(f) { subs.add(f); return () => subs.delete(f); }
 
 /* Una petición llegó bien: hay conexión (y, si es fresco, lo que se ve está al día) */
 export function redOk(fresco) { fallo = false; calcular(fresco ? { copia: 0 } : {}); }
@@ -59,26 +61,30 @@ export function esDeRed(e) {
 }
 
 /* ---------- lo guardado en el móvil (IndexedDB) ---------- */
-const BD = "hampatu-sin-conexion", ALMACEN = "datos";
+const BD = "hampatu-sin-conexion", ALMACEN = "datos", COLA = "cola";
 let bd = null;
 function abrir() {
   if (!bd) {
     bd = new Promise((ok, mal) => {
       if (typeof indexedDB === "undefined") { mal(new Error("sin indexedDB")); return; }
-      const r = indexedDB.open(BD, 1);
-      r.onupgradeneeded = () => r.result.createObjectStore(ALMACEN);
+      const r = indexedDB.open(BD, 2);
+      r.onupgradeneeded = () => {
+        const n = r.result.objectStoreNames;
+        if (!n.contains(ALMACEN)) r.result.createObjectStore(ALMACEN);
+        if (!n.contains(COLA)) r.result.createObjectStore(COLA, { keyPath: "id" });
+      };
       r.onsuccess = () => ok(r.result);
       r.onerror = () => mal(r.error);
     }).catch(() => null);
   }
   return bd;
 }
-function pedir(modo, f) {
+function pedir(modo, f, almacen = ALMACEN) {
   return abrir().then((db) => new Promise((ok) => {
     if (!db) { ok(undefined); return; }
     try {
-      const tx = db.transaction(ALMACEN, modo);
-      const q = f(tx.objectStore(ALMACEN));
+      const tx = db.transaction(almacen, modo);
+      const q = f(tx.objectStore(almacen));
       tx.oncomplete = () => ok(q && q.result);
       tx.onerror = tx.onabort = () => ok(undefined);
     } catch (e) { ok(undefined); }
@@ -93,6 +99,21 @@ export function borrarCopiasDe(uid) {
   if (!uid) return Promise.resolve();
   Object.keys(pendientes).forEach((k) => { if (k.startsWith(uid + "|")) { clearTimeout(pendientes[k]); delete pendientes[k]; } });
   return pedir("readwrite", (s) => s.delete(IDBKeyRange.bound(uid + "|", uid + "|￿")));
+}
+
+/* La cola de envíos pendientes (con sus fotos). Si no se puede guardar, falla: así quien publica lo sabe */
+export const colaTodos = () => pedir("readonly", (s) => s.getAll(), COLA).then((l) => l || []);
+export const colaQuitar = (id) => pedir("readwrite", (s) => s.delete(id), COLA);
+export function colaPoner(item) {
+  return abrir().then((db) => new Promise((ok, mal) => {
+    if (!db) { mal({ code: "sin_cola" }); return; }
+    try {
+      const tx = db.transaction(COLA, "readwrite");
+      tx.objectStore(COLA).put(item);
+      tx.oncomplete = () => ok(item);
+      tx.onerror = tx.onabort = () => mal({ code: "sin_cola" });
+    } catch (e) { mal({ code: "sin_cola" }); }
+  }));
 }
 
 /* Guardar sin prisa: si llegan muchos cambios seguidos, se guarda una vez */
