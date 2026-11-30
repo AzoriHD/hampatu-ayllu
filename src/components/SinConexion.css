@@ -1,0 +1,19 @@
+/* Aviso de «sin conexión» (SinConexion.jsx): franja bajo la barra de arriba, que es fija */
+.sin-red{display:flex;align-items:center;gap:10px;margin:0;padding:8px 20px;border-top:1.5px solid var(--edge);
+  background:#3b2a14;color:#fff3d6;font-size:15px;line-height:1.35;justify-content:center}
+.sin-red p{margin:0;max-width:1080px}
+.sin-red strong{color:#ffd27a}
+.sin-red svg{flex:0 0 auto;width:22px;height:22px;color:#ffd27a}
+.sin-red.volvio{background:var(--sight);color:#fff}
+.sin-red.volvio strong,.sin-red.volvio svg{color:#fff}
+@media (max-width:760px){
+  .sin-red{padding:7px 12px;font-size:14px;justify-content:flex-start}
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .sin-red{background:#f0b448;color:#22150a}
+  :root:not([data-theme="light"]) .sin-red strong,:root:not([data-theme="light"]) .sin-red svg{color:#22150a}
+  :root:not([data-theme="light"]) .sin-red.volvio{background:#9fc98d;color:#1a1109}
+}
+:root[data-theme="dark"] .sin-red{background:#f0b448;color:#22150a}
+:root[data-theme="dark"] .sin-red strong,:root[data-theme="dark"] .sin-red svg{color:#22150a}
+:root[data-theme="dark"] .sin-red.volvio{background:#9fc98d;color:#1a1109}

@@ -16,6 +16,7 @@
 import { useSyncExternalStore } from "react";
 import { createClient } from "@supabase/supabase-js";
 import SEED from "../data/seed.js";
+import { borrarCopiasDe, esDeRed, guardarLuego, leerCopia, redFallo, redOk, sinRed, usandoCopia } from "./sinconexion.js";
 
 export const COLS = ["comunidades", "avisos", "respuestas", "fechas", "votos", "apuntes", "perfiles"];
 const KEY = "hampatu-react-v1";
@@ -55,6 +56,8 @@ function getSnapshot() {
 function subscribe(l) { listeners.add(l); return () => listeners.delete(l); }
 export function useData() { return useSyncExternalStore(subscribe, getSnapshot); }
 export function useMeta() { return useSyncExternalStore(subscribe, () => meta); }
+/* Para guardar en el móvil lo de cada cuenta por separado (sinconexion.js) */
+export const cuentaActual = () => meta.uid || "anon";
 
 let counter = 0;
 export function newId() { return "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + (++counter); }
@@ -98,6 +101,10 @@ if (!REMOTE) {
 }
 
 /* ================= SUPABASE (base de datos real) ================= */
+/* Sin conexión: lo último que se cargó se guarda en el móvil y se enseña mientras no llegue nada nuevo */
+const COPIA = "todos|docs";
+let deRed = false;
+const guardarDocs = () => guardarLuego(COPIA, () => state);
 async function loadAll() {
   const out = vacio(), step = 1000;
   for (let from = 0; ; from += step) {
@@ -107,17 +114,31 @@ async function loadAll() {
     if (data.length < step) break;
   }
   state = out;
+  deRed = true;
+  guardarDocs();
+  redOk(true);
   setMeta({ status: "ready" });
 }
-function recargar() { return loadAll().catch(() => { if (meta.status === "loading") setMeta({ status: "error" }); }); }
+function recargar() {
+  /* Si tarda mucho (señal muy débil o ninguna), se avisa ya de que se ve lo guardado */
+  const lento = setTimeout(redFallo, 8000);
+  return loadAll().catch((e) => {
+    if (esDeRed(e)) redFallo();
+    if (meta.status === "loading") setMeta({ status: "error" });
+  }).finally(() => clearTimeout(lento));
+}
 
 /* Old anonymous sessions from before accounts existed count as signed out. */
+const ADMIN = "hampatu-admin-";
 async function leerSesion(session) {
   const u = session && session.user, cuenta = !!(u && !u.is_anonymous);
   let admin = false;
   if (cuenta) {
-    const { data } = await sb.rpc("is_admin");
+    const { data, error } = await sb.rpc("is_admin");
     admin = data === true;
+    /* Sin conexión se recuerda si esta cuenta es de coordinación */
+    if (error && esDeRed(error)) admin = leerJSON(ADMIN + u.id, false) === true;
+    else guardarJSON(ADMIN + u.id, admin);
   }
   setMeta({ uid: cuenta ? u.id : null, email: cuenta ? u.email || "" : "", cuenta, admin });
   if (cuenta) asegurarPerfil(u.id, (u.user_metadata && u.user_metadata.nombre) || "").catch(() => {});
@@ -143,8 +164,21 @@ function asegurarPerfil(uid, nombre) {
 }
 export function perfilVisto() { setMeta({ nuevo: false }); }
 
+/* Sin conexión, si la sesión caducó no se puede renovar: se sigue enseñando la cuenta guardada en el
+   móvil (solo para leer). Supabase la renueva sola en cuanto vuelve la cobertura. */
+function sesionGuardada() {
+  const s = leerJSON("hampatu-auth", null);
+  return s && s.user && s.refresh_token ? s : null;
+}
 if (REMOTE) {
-  sb.auth.getSession().then(({ data }) => leerSesion(data.session));
+  sb.auth.getSession().then(({ data, error }) => leerSesion(data.session || (error && esDeRed(error) ? sesionGuardada() : null)));
+  leerCopia(COPIA).then((g) => {
+    if (!g || !g.d || deRed) return;
+    COLS.forEach((c) => { g.d[c] = g.d[c] || {}; });
+    state = g.d;
+    usandoCopia(g.t);
+    setMeta({ status: "ready" });
+  });
   sb.auth.onAuthStateChange((ev, session) => {
     if (ev === "PASSWORD_RECOVERY") setMeta({ recovery: true });
     if (ev !== "INITIAL_SESSION") setTimeout(() => leerSesion(session), 0);
@@ -154,15 +188,17 @@ if (REMOTE) {
     .on("postgres_changes", { event: "*", schema: "public", table: "docs" }, (p) => {
       if (p.eventType === "DELETE") {
         const o = p.old || {};
-        if (state[o.col] && state[o.col][o.id]) { delete state[o.col][o.id]; emit(); }
+        if (state[o.col] && state[o.col][o.id]) { delete state[o.col][o.id]; emit(); guardarDocs(); }
       } else {
         const n = p.new || {};
-        if (state[n.col]) { state[n.col][n.id] = n.data || {}; emit(); }
+        if (state[n.col]) { state[n.col][n.id] = n.data || {}; emit(); guardarDocs(); }
       }
     })
     .subscribe();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") recargar(); });
   window.addEventListener("online", recargar);
+  /* Con señal débil el móvil dice que está en línea aunque no llegue nada: se reintenta cada medio minuto */
+  setInterval(() => { if (navigator.onLine !== false && (!deRed || sinRed())) recargar(); }, 30000);
 }
 
 /* Writing needs an account; reading does not. */
@@ -180,7 +216,7 @@ const remote = {
     const d = copia(data); if (!d.by) d.by = uid;
     const { error } = await sb.from("docs").upsert({ col, id, data: d });
     if (error) throw error;
-    state[col][id] = d; emit();
+    state[col][id] = d; emit(); guardarDocs();
   },
   async update(col, id, part) {
     await ensureUid();
@@ -189,7 +225,7 @@ const remote = {
     const { data, error } = await sb.from("docs").update({ data: d }).eq("col", col).eq("id", id).select("id");
     if (error) throw error;
     if (!data.length) throw { code: "42501" };
-    state[col][id] = d; emit();
+    state[col][id] = d; emit(); guardarDocs();
   },
   async removeMany(pairs) {
     if (!pairs.length) return;
@@ -203,7 +239,7 @@ const remote = {
     resto.forEach(([c, i]) => { (porCol[c] = porCol[c] || []).push(i); });
     await Promise.all(Object.entries(porCol).map(([c, ids]) => sb.from("docs").delete().eq("col", c).in("id", ids)));
     pairs.forEach(([c, i]) => { delete state[c][i]; });
-    emit();
+    emit(); guardarDocs();
   },
   /* Admin: load the examples into the shared community. */
   async reset() {
@@ -300,7 +336,12 @@ export async function entrar(email, password) {
 }
 
 export async function salir() {
-  if (REMOTE) await sb.auth.signOut();
+  if (REMOTE) {
+    const uid = meta.uid;
+    await sb.auth.signOut();
+    borrarCopiasDe(uid);
+    try { localStorage.removeItem(ADMIN + uid); } catch (e) { /* ignore */ }
+  }
   else { try { localStorage.removeItem(SESION); } catch (e) { /* ignore */ } }
   setMeta({ uid: null, email: "", cuenta: false, admin: !REMOTE, recovery: false, nuevo: false });
 }

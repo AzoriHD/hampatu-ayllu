@@ -9,7 +9,8 @@
  * Tras cada cambio se avisa a las vistas abiertas para que vuelvan a cargar (useCarga).
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ensureUid, REMOTE, sb, uploadPhoto, useData, useMeta } from "./store.js";
+import { cuentaActual, ensureUid, REMOTE, sb, uploadPhoto, useData, useMeta } from "./store.js";
+import { conCopia, esDeRed, useConexion } from "./sinconexion.js";
 import { shrink } from "./utils.js";
 
 /* ---------- avisos de cambios ---------- */
@@ -22,6 +23,8 @@ export function useVersion() { return useSyncExternalStore((f) => { subs.add(f);
 export function useCarga(fn, deps = []) {
   const v = useVersion();
   const meta = useMeta();
+  /* Al volver la conexión se vuelve a pedir lo que se enseñaba guardado */
+  const { sinRed } = useConexion();
   const [st, setSt] = useState({ datos: null, error: null, cargando: true });
   useEffect(() => {
     let vivo = true;
@@ -31,7 +34,7 @@ export function useCarga(fn, deps = []) {
       (error) => { if (vivo) setSt({ datos: null, error, cargando: false }); },
     );
     return () => { vivo = false; };
-  }, [...deps, v, meta.uid, meta.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [...deps, v, meta.uid, meta.status, sinRed]); // eslint-disable-line react-hooks/exhaustive-deps
   return st;
 }
 
@@ -123,8 +126,10 @@ function cascadaL(db, tabla, id) {
 }
 
 /* ---------- consultas ---------- */
+/* Con Supabase, cada consulta se guarda también en el móvil para poder leerla sin conexión (sinconexion.js) */
+const clave = (...partes) => cuentaActual() + "|" + JSON.stringify(partes);
 export async function filas(tabla, { eq, en, no, orden = "created_at", desc = true, limite } = {}) {
-  if (REMOTE) {
+  if (REMOTE) return conCopia(clave("filas", tabla, eq, en, no, orden, desc, limite), async () => {
     let q = sb.from(tabla).select("*");
     for (const [k, v] of Object.entries(eq || {})) q = v === null ? q.is(k, null) : q.eq(k, v);
     for (const [k, v] of Object.entries(en || {})) q = q.in(k, v.length ? v : ["__nada__"]);
@@ -134,17 +139,17 @@ export async function filas(tabla, { eq, en, no, orden = "created_at", desc = tr
     const { data, error } = await q;
     if (error) throw error;
     return data || [];
-  }
+  });
   const l = ordenar((leerL()[tabla] || []).filter((r) => cumple(r, { eq, en, no })).map((r) => ({ ...r })), orden, desc);
   return limite ? l.slice(0, limite) : l;
 }
 
 export async function fila(tabla, id, campo = "id") {
-  if (REMOTE) {
+  if (REMOTE) return conCopia(clave("fila", tabla, campo, id), async () => {
     const { data, error } = await sb.from(tabla).select("*").eq(campo, id).maybeSingle();
     if (error) throw error;
     return data;
-  }
+  });
   const r = (leerL()[tabla] || []).find((x) => x[campo] === id);
   return r ? { ...r } : null;
 }
@@ -219,11 +224,11 @@ export async function borrar(tabla, id, campo = "id") {
 
 /* ---------- cifras públicas (solo lo verificado; ver cifras_publicas() en supabase.sql) ---------- */
 export async function cifras(comunidades) {
-  if (REMOTE) {
+  if (REMOTE) return conCopia(clave("cifras"), async () => {
     const { data, error } = await sb.rpc("cifras_publicas");
     if (error) throw error;
     return data || {};
-  }
+  });
   return cifrasL(leerL(), comunidades || []);
 }
 function sumaPor(l, clave, valor) {
@@ -330,6 +335,8 @@ export function errTexto(e, en) {
   const L = (es, eng) => (en ? eng : es);
   const c = e && e.code, m = String((e && e.message) || "");
   if (c === "cuenta") return L("Entra o crea tu cuenta para hacerlo.", "Sign in or create an account to do this.");
+  if (c === "sin_conexion") return L("No hay conexión y esto aún no estaba guardado en este móvil. Ábrelo una vez con cobertura y quedará guardado.", "No connection, and this wasn't saved on this phone yet. Open it once with signal and it will be saved.");
+  if (esDeRed(e)) return L("No hay conexión: no se ha podido enviar. Vuelve a intentarlo cuando tengas cobertura.", "No connection: it couldn't be sent. Try again when you have signal.");
   if (c === "42501") {
     if (m && !/row-level security|permission denied|violates/i.test(m)) return m;
     return L("No tienes permiso para hacer eso.", "You don't have permission to do that.");

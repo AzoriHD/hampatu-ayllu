@@ -7,6 +7,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { ensureUid, REMOTE, sb } from "./store.js";
+import { esDeRed, guardarLuego, leerCopia, redFallo, redOk, usandoCopia } from "./sinconexion.js";
 
 const KEY = "hampatu-mensajes";
 const CAMPOS = "id,de,para,texto,nombre,ref,leido,created_at";
@@ -22,10 +23,13 @@ export function useMensajes() {
 function leerLocal() { try { return JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { return []; } }
 function guardarLocal(l) { try { localStorage.setItem(KEY, JSON.stringify(l.slice(-1500))); } catch (e) { throw { code: "quota_exceeded" }; } }
 const orden = (a, b) => String(a.created_at).localeCompare(String(b.created_at));
+/* Con Supabase, las conversaciones se guardan también en el móvil para leerlas sin conexión */
+const copia = () => yo + "|mensajes";
+const guardarLista = () => { if (REMOTE && yo) guardarLuego(copia(), () => lista); };
 function poner(m) {
   const i = lista.findIndex((x) => x.id === m.id);
   if (i >= 0) lista[i] = { ...lista[i], ...m }; else { lista.push(m); lista.sort(orden); }
-  emit();
+  emit(); guardarLista();
 }
 
 /* Carga los mensajes de esta cuenta y escucha los nuevos. Devuelve cómo dejar de escuchar. */
@@ -39,21 +43,34 @@ export function iniciarMensajes(uid) {
     window.addEventListener("storage", f);
     return () => window.removeEventListener("storage", f);
   }
-  let vivo = true;
-  sb.from("mensajes").select(CAMPOS).or("de.eq." + yo + ",para.eq." + yo).order("created_at", { ascending: true }).limit(2000)
-    .then(({ data, error }) => { if (vivo && !error) { lista = data || []; emit(); } });
+  let vivo = true, llego = false;
+  const pedir = () => sb.from("mensajes").select(CAMPOS).or("de.eq." + yo + ",para.eq." + yo).order("created_at", { ascending: true }).limit(2000)
+    .then(({ data, error }) => {
+      if (!vivo) return;
+      if (error) { if (esDeRed(error)) redFallo(); return; }
+      llego = true; redOk(); lista = data || []; emit(); guardarLista();
+    }, () => { if (vivo) redFallo(); });
+  /* Primero lo guardado en el móvil (abre al momento, también sin conexión); luego lo de la red */
+  leerCopia(copia()).then((g) => {
+    if (!vivo || llego || !g || !Array.isArray(g.d)) return;
+    lista = g.d; emit();
+    if (navigator.onLine === false) usandoCopia(g.t);
+  });
+  pedir();
   canal = sb.channel("mensajes-" + yo)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes", filter: "para=eq." + yo }, (p) => vivo && poner(p.new))
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "mensajes", filter: "de=eq." + yo }, (p) => vivo && poner(p.new))
     .subscribe();
-  /* Al volver a la pestaña, se recarga por si se perdió algo sin conexión */
-  const alVolver = () => {
-    if (document.visibilityState !== "visible") return;
-    sb.from("mensajes").select(CAMPOS).or("de.eq." + yo + ",para.eq." + yo).order("created_at", { ascending: true }).limit(2000)
-      .then(({ data, error }) => { if (vivo && !error) { lista = data || []; emit(); } });
-  };
+  /* Al volver a la pestaña o a la cobertura, se recarga por si se perdió algo sin conexión */
+  const alVolver = () => { if (document.visibilityState === "visible") pedir(); };
   document.addEventListener("visibilitychange", alVolver);
-  return () => { vivo = false; document.removeEventListener("visibilitychange", alVolver); if (canal) { sb.removeChannel(canal); canal = null; } lista = []; emit(); };
+  window.addEventListener("online", pedir);
+  return () => {
+    vivo = false;
+    document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("online", pedir);
+    if (canal) { sb.removeChannel(canal); canal = null; }
+    lista = []; emit();
+  };
 }
 
 export async function enviarMensaje(para, texto, ref, nombre) {
@@ -77,7 +94,7 @@ export async function enviarMensaje(para, texto, ref, nombre) {
 export async function marcarLeidos(otro) {
   const sin = lista.filter((m) => m.de === otro && m.para === yo && !m.leido);
   if (!sin.length) return;
-  sin.forEach((m) => { m.leido = true; }); emit();
+  sin.forEach((m) => { m.leido = true; }); emit(); guardarLista();
   if (!REMOTE) {
     const l = leerLocal(); l.forEach((m) => { if (m.de === otro && m.para === yo) m.leido = true; }); guardarLocal(l);
     return;
