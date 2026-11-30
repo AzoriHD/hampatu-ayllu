@@ -88,11 +88,11 @@ const IC_OJO = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><cir
 const IC_CORAZON = '<path d="M12 20.3s-7.8-4.6-7.8-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.8 2.5c0 5.6-7.8 10.2-7.8 10.2z"/>';
 
 /* Dibujo de la prospección por tramos: una quebrada bajando del nevado, partida en cuatro tramos, con un grupo en cada uno */
-const TRAMOS_Y = [12.5, 37.8, 63.6, 88.3]; /* centro de cada tramo en el dibujo, en % de su altura */
+const TRAMOS_Y = [12.6, 37.7, 63, 87.9]; /* centro de cada tramo en el dibujo, en % de su altura */
 function Tramos({ en }) {
   return (
     <div className="tramos-dibujo">
-      <img src="/img/quebrada-tramos.webp" width="556" height="1137" loading="lazy" alt={en ? "Drawing: a stream coming down from the snow peaks, split into four sections, with a small group of villagers and a researcher in each one" : "Dibujo: una quebrada que baja del nevado, partida en cuatro tramos, con un grupo pequeño de comuneros y un investigador en cada uno"} />
+      <img src="/img/quebrada-tramos.webp?v=2" width="564" height="1152" loading="lazy" alt={en ? "Drawing: a stream coming down from the snow peaks, split into four sections, with a small group of villagers and a researcher in each one" : "Dibujo: una quebrada que baja del nevado, partida en cuatro tramos, con un grupo pequeño de comuneros y un investigador en cada uno"} />
       <ol className="tramos-rotulos" aria-hidden="true">
         {TRAMOS_Y.map((y, i) => <li key={i} style={{ top: y + "%" }}><b>{i + 1}</b>{(en ? "Section " : "Tramo ") + (i + 1)}</li>)}
       </ol>
