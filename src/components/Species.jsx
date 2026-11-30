@@ -112,7 +112,9 @@ export default function Species() {
         </div>
       </aside>
     </div>
-    <p className="fuentes"><span>{en ? "Sources:" : "Fuentes:"}</span> <a href="https://salamandra-journal.com/index.php/contents/2026-vol-62/2218-corr-vilca-alzamora-et-al-1788">{en ? "Vilca-Alzamora et al., Salamandra 62 (2026)" : "Vilca-Alzamora y otros, Salamandra 62 (2026)"}</a> · <a href="https://amphibiaweb.org/species/72">AmphibiaWeb</a> · <a href="https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Bufonidae/Atelopus/Atelopus-peruensis">Amphibian Species of the World</a> · <a href="https://dx.doi.org/10.2305/IUCN.UK.2018-2.RLTS.T54539A89196220.en">{en ? "IUCN Red List" : "Lista Roja de la UICN"}</a></p>
+    <p className="fuentes"><span>{en ? "Sources:" : "Fuentes:"}</span> <a target="_blank" rel="noopener noreferrer" href="https://salamandra-journal.com/index.php/contents/2026-vol-62/2218-corr-vilca-alzamora-et-al-1788">{en ? "Vilca-Alzamora et al., Salamandra 62 (2026)" : "Vilca-Alzamora y otros, Salamandra 62 (2026)"}</a>{" "}
+      {/* La web de la revista a veces no responde: búsqueda del mismo artículo como alternativa */}
+      (<a target="_blank" rel="noopener noreferrer" href="https://scholar.google.com/scholar?q=%22Atelopus+peruensis%22+Vilca-Alzamora+Salamandra+2026">{en ? "if the journal's site doesn't open, find it here" : "si la web de la revista no abre, búscalo aquí"}</a>) · <a target="_blank" rel="noopener noreferrer" href="https://amphibiaweb.org/species/72">AmphibiaWeb</a> · <a target="_blank" rel="noopener noreferrer" href="https://amphibiansoftheworld.amnh.org/Amphibia/Anura/Bufonidae/Atelopus/Atelopus-peruensis">Amphibian Species of the World</a> · <a target="_blank" rel="noopener noreferrer" href="https://dx.doi.org/10.2305/IUCN.UK.2018-2.RLTS.T54539A89196220.en">{en ? "IUCN Red List" : "Lista Roja de la UICN"}</a></p>
   </section>
   );
 }
