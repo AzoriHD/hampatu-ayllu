@@ -13,8 +13,17 @@ const CIFRAS = [
   { n: "<50", es: "adultos estimados en libertad", en: "adults estimated in the wild" },
   { n: "CR", es: "En Peligro Crítico según la UICN", en: "Critically Endangered (IUCN)" },
   { n: "1", es: "país en el mundo donde vive: el Perú", en: "country where it lives: Peru" },
-  { n: "2", es: "regiones con registros: Cajamarca y Áncash", en: "regions with records: Cajamarca and Áncash" },
+  { n: "4", es: "regiones con registros en el norte del Perú", en: "regions with records in northern Peru" },
 ];
+
+/* Dónde se ha registrado: [región, texto es, texto en] */
+const REGIONES = [
+  ["Cajamarca", "Zonas andinas como los alrededores de Celendín, Abra Comulica, San Miguel de Pallaques y la provincia de Hualgayoc.", "Andean areas such as the surroundings of Celendín, Abra Comulica, San Miguel de Pallaques and the province of Hualgayoc."],
+  ["Áncash", "Registros históricos y hallazgos recientes en un valle interandino, a unos 220 km de su localidad tipo y a menos de 6 km del Parque Nacional Huascarán.", "Historical records and recent finds in an inter-Andean valley, about 220 km from its type locality and less than 6 km from Huascarán National Park."],
+  ["La Libertad", "Asociada a áreas protegidas como la Reserva Nacional de Calipuy y el Santuario Nacional de Calipuy.", "Linked to protected areas such as Calipuy National Reserve and Calipuy National Sanctuary."],
+  ["Piura", "Mencionada entre sus registros o áreas de distribución en el norte del país.", "Mentioned among its records or distribution areas in the north of the country."],
+];
+const IC_PIN = '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>';
 
 const PORQUE = [
   {
@@ -130,9 +139,9 @@ export default function About() {
           </div>
         </div>
         <figure className="ns-sapo">
-          {/* Dibujo del sapo: el amarillo de día y el verde de noche (el CSS enseña el que toca según el tema) */}
-          <img className="logo-tema logo-claro" src="/img/sapo-frente.webp?v=2" width="380" height="294" alt={en ? "Drawing of the Peruvian harlequin toad, yellow and brown form" : "Dibujo del sapo arlequín peruano, forma amarilla y marrón"} />
-          <img className="logo-tema logo-noche" src="/img/sapo-frente-noche.webp" width="380" height="294" alt={en ? "Drawing of the Peruvian harlequin toad, green and black form" : "Dibujo del sapo arlequín peruano, forma verde y negra"} />
+          {/* Foto de perfil del sapo: la amarilla de día y la verde de noche (el CSS enseña la que toca según el tema) */}
+          <img className="logo-tema logo-claro" src="/img/morfo-amarillo-v2.webp" width="736" height="486" alt={en ? "Peruvian harlequin toad, yellow and brown form, side view" : "Sapo arlequín peruano de perfil, forma amarilla y marrón"} />
+          <img className="logo-tema logo-noche" src="/img/morfo-verde-v2.webp" width="736" height="486" alt={en ? "Peruvian harlequin toad, green and black form, side view" : "Sapo arlequín peruano de perfil, forma verde y negra"} />
           <figcaption><i>Atelopus peruensis</i> · {en ? "Peruvian harlequin toad" : "sapo arlequín peruano"}</figcaption>
         </figure>
       </div>
@@ -143,6 +152,16 @@ export default function About() {
           <li key={c.n}><b>{c.n}</b><span>{L(c)}</span></li>
         ))}
       </ul>
+
+      {/* 2b. Dónde se ha registrado */}
+      <div className="caja ns-donde">
+        <h3 className="ns-donde-h">{en ? "Where it has been recorded" : "Dónde se ha registrado"}</h3>
+        <ul>
+          {REGIONES.map(([reg, es, enl]) => (
+            <li key={reg}><span className="ns-pin"><Svg width="2" d={IC_PIN} /></span><div><b>{reg}</b><span>{en ? enl : es}</span></div></li>
+          ))}
+        </ul>
+      </div>
 
       {/* 3. Por qué */}
       <div className="ns-bloque">

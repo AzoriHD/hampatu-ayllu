@@ -16,7 +16,7 @@
 .ns-botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;position:relative;z-index:1}
 .ns-botones svg,.ns-sumate svg{width:20px;height:20px;flex:none}
 .ns-sapo{margin:0;display:grid;gap:10px;justify-items:center;background:var(--maiz);border:2px solid var(--edge);border-radius:18px;padding:clamp(16px,2.4vw,28px) clamp(12px,2vw,22px) 14px;position:relative;z-index:1}
-.ns-sapo img{width:min(100%,380px);height:auto;filter:drop-shadow(4px 6px 0 rgb(43 25 11 / .18))}
+.ns-sapo img{width:100%;height:auto;filter:drop-shadow(4px 6px 0 rgb(43 25 11 / .18))}
 .ns-sapo figcaption{font-size:15px;color:var(--muted);text-align:center}
 
 /* 2. Cifras */
@@ -24,6 +24,18 @@
 .ns-cifras li{display:grid;gap:4px;align-content:start;background:var(--ns-cifra-bg,#2b190b);color:var(--ns-cifra-tx,#fff8e8);border:2px solid var(--edge);border-radius:var(--r);padding:16px 18px 18px;box-shadow:var(--sombra)}
 .ns-cifras b{font:800 clamp(38px,4.4vw,52px)/1 var(--display);font-stretch:82%;color:var(--accent);font-variant-numeric:tabular-nums}
 .ns-cifras span{font-size:15.5px;line-height:1.35}
+
+/* 2b. Dónde se ha registrado */
+.ns-donde-h{font:800 clamp(26px,3vw,34px)/1 var(--display);font-stretch:84%;margin:0 0 16px;text-align:center}
+.ns-donde ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ns-donde li{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:start}
+.ns-donde li div{display:grid;gap:3px}
+.ns-donde b{font:750 20px/1.15 var(--display);font-stretch:90%}
+.ns-donde li span:not(.ns-pin){color:var(--muted);font-size:15px;line-height:1.4}
+.ns-pin{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);display:grid;place-items:center}
+.ns-pin svg{width:20px;height:20px}
+@media (max-width:1000px){.ns-donde ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ns-donde ul{grid-template-columns:1fr}}
 
 /* Bloques con cabecera centrada */
 .ns-bloque{display:grid;gap:18px}
