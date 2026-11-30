@@ -66,7 +66,7 @@
 .ns-pasos span{color:var(--muted);font-size:16px}
 .ns-tramos{margin:0;background:var(--maiz);border:2px solid var(--edge);border-radius:18px;padding:16px;display:grid;gap:8px}
 .tramos-dibujo{display:grid;grid-template-columns:auto auto;justify-content:center;gap:10px}
-.tramos-dibujo img{width:clamp(170px,18vw,240px);height:auto;display:block;filter:drop-shadow(3px 4px 0 rgb(43 25 11 / .2))}
+.tramos-dibujo img{width:clamp(170px,18vw,240px);height:auto;display:block;border:2px solid var(--edge);border-radius:12px;box-shadow:3px 4px 0 rgb(43 25 11 / .25)}
 .tramos-rotulos{list-style:none;margin:0;padding:0;position:relative;width:96px}
 .tramos-rotulos li{position:absolute;left:0;transform:translateY(-50%);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14.5px;white-space:nowrap}
 .tramos-rotulos b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px}
