@@ -42,15 +42,15 @@ const PORQUE = [
 
 const HACEMOS = [
   {
-    img: "med-rana-v2", es: ["Lo buscamos", "Recorremos las quebradas donde podría vivir, con método y en grupos pequeños, para saber dónde sigue y cuántos quedan."],
+    img: "hace-buscamos", noche: "hace-buscamos-noche", es: ["Lo buscamos", "Recorremos las quebradas donde podría vivir, con método y en grupos pequeños, para saber dónde sigue y cuántos quedan."],
     en: ["We look for it", "We walk the streams where it could live, with a method and in small groups, to learn where it survives and how many remain."],
   },
   {
-    img: "med-laguna", es: ["Cuidamos el agua", "Seguimos un protocolo estricto de desinfección contra el quitridio y no publicamos nunca el sitio exacto de un sapo."],
+    img: "hace-agua", es: ["Cuidamos el agua", "Seguimos un protocolo estricto de desinfección contra el quitridio y no publicamos nunca el sitio exacto de un sapo."],
     en: ["We look after the water", "We follow a strict disinfection protocol against chytrid and never publish the exact spot where a toad lives."],
   },
   {
-    img: "med-quenua", es: ["Con las comunidades", "Quien conoce las quebradas es quien vive junto a ellas. Los comuneros participan con jornal justo, seguro y acuerdos en asamblea."],
+    img: "hace-comunidades", es: ["Con las comunidades", "Quien conoce las quebradas es quien vive junto a ellas. Los comuneros participan con jornal justo, seguro y acuerdos en asamblea."],
     en: ["With the communities", "Those who know the streams are those who live beside them. Villagers take part with a fair wage, insurance and agreements made in assembly."],
   },
   {
@@ -67,10 +67,10 @@ const PASOS = [
 ];
 
 const QUIENES = [
-  { img: "comunero", es: ["Comunidades y rondas", "Las familias que viven junto a las quebradas."], en: ["Communities and patrols", "The families who live beside the streams."] },
-  { img: "comunera", es: ["Guías y escuelas", "Quien enseña, acompaña y cuenta lo que ve."], en: ["Guides and schools", "Those who teach, guide and report what they see."] },
-  { img: "investigadora", es: ["Investigadores", "Para buscar con método y entender lo que se encuentra."], en: ["Researchers", "To search with method and understand what is found."] },
-  { img: "abuela", es: ["Saberes de la zona", "Lo que los mayores recuerdan del sapo y de sus aguas."], en: ["Local knowledge", "What the elders remember about the toad and its waters."] },
+  { img: "ayllu-rondas", es: ["Comunidades y rondas", "Las familias que viven junto a las quebradas."], en: ["Communities and patrols", "The families who live beside the streams."] },
+  { img: "ayllu-guias", es: ["Guías y escuelas", "Quien enseña, acompaña y cuenta lo que ve."], en: ["Guides and schools", "Those who teach, guide and report what they see."] },
+  { img: "ayllu-investigadores", es: ["Investigadores", "Para buscar con método y entender lo que se encuentra."], en: ["Researchers", "To search with method and understand what is found."] },
+  { img: "ayllu-saberes", es: ["Saberes de la zona", "Lo que los mayores recuerdan del sapo y de sus aguas."], en: ["Local knowledge", "What the elders remember about the toad and its waters."] },
 ];
 
 /* Secciones de la web que se presentan al final, con su icono del menú */
@@ -87,30 +87,16 @@ const IC_FLECHA = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 const IC_OJO = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const IC_CORAZON = '<path d="M12 20.3s-7.8-4.6-7.8-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.8 2.5c0 5.6-7.8 10.2-7.8 10.2z"/>';
 
-/* Dibujo de la prospección por tramos: una quebrada bajando del nevado, partida en tramos, con un grupo en cada uno */
+/* Dibujo de la prospección por tramos: una quebrada bajando del nevado, partida en cuatro tramos, con un grupo en cada uno */
+const TRAMOS_Y = [12.5, 37.8, 63.6, 88.3]; /* centro de cada tramo en el dibujo, en % de su altura */
 function Tramos({ en }) {
-  /* [x, y] del número sobre el agua y lado donde va el grupo (1 derecha, -1 izquierda) */
-  const grupos = [[124, 100, 1], [176, 160, -1], [124, 220, 1], [176, 282, -1]];
   return (
-    <svg className="tramos-svg" viewBox="0 0 300 330" role="img" aria-label={en ? "Drawing: a stream coming down from the snow peak, split into four sections, with a small group in each one" : "Dibujo: una quebrada que baja del nevado, partida en cuatro tramos, con un grupo pequeño en cada uno"}>
-      <path className="t-cerro" d="M40 74 104 14l34 30 26-20 70 50z" />
-      <path className="t-nieve" d="m92 26 12-12 14 13-8 4-6-5-5 5zM154 32l10-8 13 12-7 2-5-4z" />
-      <path className="t-agua" d="M150 74C100 86 100 114 124 130S200 150 176 190 100 206 124 250 200 270 176 318" />
-      <g className="t-cortes"><path d="M70 130h160M70 190h160M70 250h160" /></g>
-      {grupos.map(([x, y, lado], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
-          <circle className="t-punto" r="14" />
-          <text className="t-num" y="5.5" textAnchor="middle">{i + 1}</text>
-          <g className="t-gente" transform={`translate(${lado > 0 ? 24 : -46} -6)`}>
-            <circle cx="0" cy="0" r="3.4" /><circle cx="11" cy="0" r="3.4" /><circle cx="22" cy="0" r="3.4" />
-            <path d="M-5 13c0-5 2.3-7.5 5-7.5s5 2.5 5 7.5M6 13c0-5 2.3-7.5 5-7.5s5 2.5 5 7.5M17 13c0-5 2.3-7.5 5-7.5s5 2.5 5 7.5" />
-          </g>
-        </g>
-      ))}
-      <g className="t-rotulos">
-        {[0, 1, 2, 3].map((i) => <text key={i} x="236" y={[106, 166, 226, 290][i]}>{(en ? "Section " : "Tramo ") + (i + 1)}</text>)}
-      </g>
-    </svg>
+    <div className="tramos-dibujo">
+      <img src="/img/quebrada-tramos.webp" width="556" height="1137" loading="lazy" alt={en ? "Drawing: a stream coming down from the snow peaks, split into four sections, with a small group of villagers and a researcher in each one" : "Dibujo: una quebrada que baja del nevado, partida en cuatro tramos, con un grupo pequeño de comuneros y un investigador en cada uno"} />
+      <ol className="tramos-rotulos" aria-hidden="true">
+        {TRAMOS_Y.map((y, i) => <li key={i} style={{ top: y + "%" }}><b>{i + 1}</b>{(en ? "Section " : "Tramo ") + (i + 1)}</li>)}
+      </ol>
+    </div>
   );
 }
 
@@ -188,7 +174,12 @@ export default function About() {
             const [h, txt] = L(p);
             return (
               <article key={p.img} className="ns-tarjeta ns-hace">
-                <img src={`/img/${p.img}.webp`} width="176" height="229" alt="" loading="lazy" />
+                {p.noche
+                  ? <span className="ns-hace-img">
+                      <img className="logo-tema logo-claro" src={`/img/${p.img}.webp`} alt="" loading="lazy" />
+                      <img className="logo-tema logo-noche" src={`/img/${p.noche}.webp`} alt="" loading="lazy" />
+                    </span>
+                  : <img src={`/img/${p.img}.webp`} alt="" loading="lazy" />}
                 <h4>{h}</h4><p>{txt}</p>
               </article>
             );
@@ -220,7 +211,7 @@ export default function About() {
           <h3 className="ns-h2">{en ? "No one who looks after a stream is alone" : "Quien cuida una quebrada no está solo"}</h3>
         </header>
         <ul className="ns-quienes">
-          {QUIENES.map((q) => { const [h, txt] = L(q); return <li key={q.img}><img src={`/img/avatares/${q.img}.webp`} width="200" height="200" alt="" loading="lazy" /><b>{h}</b><span>{txt}</span></li>; })}
+          {QUIENES.map((q) => { const [h, txt] = L(q); return <li key={q.img}><img src={`/img/avatares/${q.img}.webp`} alt="" loading="lazy" /><b>{h}</b><span>{txt}</span></li>; })}
         </ul>
         <p className="ns-nota">{en ? <>We also work with organisations that support the project. <a href="#entidades">See the partners</a>.</> : <>Además nos acompañan organizaciones que apoyan el proyecto. <a href="#entidades">Ver entidades colaboradoras</a>.</>}</p>
       </div>
