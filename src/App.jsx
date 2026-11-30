@@ -18,6 +18,7 @@ import Species from "./components/Species.jsx";
 import Rewards from "./components/Rewards.jsx";
 import { VistoModal } from "./components/Sighting.jsx";
 import Discover from "./components/Discover.jsx";
+import About from "./components/About.jsx";
 import Messages from "./components/Messages.jsx";
 import { iniciarMensajes } from "./lib/mensajes.js";
 import { Agreements, Footer } from "./components/Agreements.jsx";
@@ -40,6 +41,15 @@ function leer(clave, porDefecto) {
 function guardar(clave, valor) {
   try { localStorage.setItem(clave, valor); } catch (e) { /* ignore */ }
 }
+/* Quien entra por primera vez a la web sin un enlace a una sección ve primero «Quiénes somos» */
+function primeraVisita() {
+  if (window.location.hash) return false;
+  const nueva = !leer("hampatu-visitado", "");
+  guardar("hampatu-visitado", "1");
+  return nueva;
+}
+/* Se mira una sola vez al cargar (React puede llamar dos veces al estado inicial) */
+const PRIMERA_VISITA = primeraVisita();
 function idiomaInicial() {
   const v = leer("hampatu-lang", "");
   if (v === "es" || v === "en") return v;
@@ -90,7 +100,7 @@ export default function App() {
   const [perfil, setPerfil] = useState(() => { const id = perfilDelHash(); return id ? { id, k: 0 } : null; });
   /* Ficha abierta de un proyecto o una comunidad, o proyecto al que donar: {tipo, id, k} */
   const [detalle, setDetalle] = useState(() => { const d = detalleDelHash(); return d ? { ...d, k: 0 } : null; });
-  const [view, setView] = useState(() => (perfilDelHash() ? "perfil" : detalleDelHash() ? detalleDelHash().tipo : inicioAviso ? "tablon" : viewOf(window.location.hash)));
+  const [view, setView] = useState(() => (perfilDelHash() ? "perfil" : detalleDelHash() ? detalleDelHash().tipo : inicioAviso ? "tablon" : PRIMERA_VISITA ? "nosotros" : viewOf(window.location.hash)));
   const [zona, setZona] = useState("");
   const [q, setQ] = useState("");
   const [abiertos, setAbiertos] = useState(() => (inicioAviso ? { [inicioAviso]: 1 } : {}));
@@ -286,6 +296,7 @@ export default function App() {
 
         <Msg id="m-global" role="status" text={msg} />
 
+        {view === "nosotros" && <About />}
         {view === "tablon" && <Board />}
         <Suspense fallback={<p className="cargando" role="status"><span className="punto" aria-hidden="true"></span>{en ? "Loading…" : "Cargando…"}</p>}>
           {view === "proyectos" && <Projects />}

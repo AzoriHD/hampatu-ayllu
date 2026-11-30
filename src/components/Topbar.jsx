@@ -9,6 +9,7 @@ import { NOTI_DE, NOTIS, textoNoti, useNotis } from "../lib/notis.js";
 
 /* Secciones: [vista, español, inglés, icono]. En el móvil van todas en la barra de abajo, que se desliza. */
 export const SECCIONES = [
+  ["nosotros", "Quiénes somos", "About us", '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>'],
   ["tablon", "Tablón", "Board", '<path d="M4 4.5h16v11.5H9.5L4 20.5z"/><path d="M8 8.6h8M8 12h5"/>'],
   ["descubre", "Descubre", "Discover", '<rect x="6" y="3" width="12" height="17" rx="2.5"/><path d="M3 7.5 6 7M21 7.5 18 7M12 14.6s-2.6-1.5-2.6-3.3a1.4 1.4 0 0 1 2.6-.8 1.4 1.4 0 0 1 2.6.8c0 1.8-2.6 3.3-2.6 3.3z"/>'],
   ["proyectos", "Proyectos", "Projects", '<path d="M12 21v-8"/><path d="M12 13c0-4.4-3.2-7.5-8-7.5 0 4.6 3.4 7.5 8 7.5z"/><path d="M12 11c0-3.6 2.7-6.5 7.5-6.5 0 3.9-3 6.5-7.5 6.5z"/><path d="M7.5 21h9"/>'],
