@@ -51,7 +51,9 @@
 /* 4. Qué hacemos */
 .ns-hacemos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .ns-hace{text-align:center;padding-top:16px}
-.ns-hace img{width:84px;height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(3px 4px 0 rgb(43 25 11 / .2))}
+.ns-hace img{width:150px;max-width:100%;height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(3px 4px 0 rgb(43 25 11 / .2))}
+.ns-hace img[src*="med-"]{width:84px}
+.ns-hace-img{display:block}
 
 /* 5. Cómo trabajamos */
 .ns-como{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;scroll-margin-top:calc(var(--top-h) + 18px)}
@@ -63,7 +65,11 @@
 .ns-pasos b{font:750 19px/1.2 var(--display);font-stretch:92%;padding-top:2px}
 .ns-pasos span{color:var(--muted);font-size:16px}
 .ns-tramos{margin:0;background:var(--maiz);border:2px solid var(--edge);border-radius:18px;padding:16px;display:grid;gap:8px}
-.tramos-svg{width:100%;height:auto;max-height:420px}
+.tramos-dibujo{display:grid;grid-template-columns:auto auto;justify-content:center;gap:10px}
+.tramos-dibujo img{width:clamp(170px,18vw,240px);height:auto;display:block;filter:drop-shadow(3px 4px 0 rgb(43 25 11 / .2))}
+.tramos-rotulos{list-style:none;margin:0;padding:0;position:relative;width:96px}
+.tramos-rotulos li{position:absolute;left:0;transform:translateY(-50%);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14.5px;white-space:nowrap}
+.tramos-rotulos b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px}
 .ns-tramos figcaption{font-size:15px;color:var(--muted);text-align:center}
 .t-cerro{fill:color-mix(in srgb,var(--muted) 55%,var(--maiz));stroke:var(--edge);stroke-width:2;stroke-linejoin:round}
 .t-nieve{fill:var(--manta);stroke:var(--edge);stroke-width:1.5;stroke-linejoin:round}
@@ -78,7 +84,7 @@
 /* 6. Quiénes */
 .ns-quienes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .ns-quienes li{display:grid;justify-items:center;text-align:center;gap:4px;background:var(--manta);border:2px solid var(--edge);border-radius:var(--r);padding:20px 16px 18px;box-shadow:var(--sombra)}
-.ns-quienes img{width:104px;height:104px;border-radius:50%;border:2px solid var(--edge);margin-bottom:8px;background:var(--maiz)}
+.ns-quienes img{width:100%;max-width:190px;aspect-ratio:1;object-fit:contain;margin-bottom:8px;filter:drop-shadow(3px 4px 0 rgb(43 25 11 / .2))}
 .ns-quienes b{font:750 20px/1.15 var(--display);font-stretch:90%}
 .ns-quienes span{color:var(--muted);font-size:15.5px}
 .ns-nota{text-align:center;background:var(--manta);border:1.5px solid var(--line);border-radius:999px;padding:10px 20px;justify-self:center;max-width:100%}
@@ -120,16 +126,17 @@
   .ns-sapo{order:-1}
   .ns-porque,.ns-web{grid-template-columns:1fr}
   .ns-cabeza{border-radius:22px}
-  .tramos-svg{max-height:300px}
+  .tramos-dibujo img{width:160px}
 }
 @media (max-width:460px){
   .ns-hacemos{grid-template-columns:1fr;gap:12px}
   .ns-hace{display:grid;grid-template-columns:62px 1fr;column-gap:14px;text-align:left;align-items:start;padding:16px}
-  .ns-hace img{width:62px;margin:0;grid-row:span 2}
+  .ns-hace img,.ns-hace-img{width:84px;margin:0;grid-row:span 2}
+  .ns-hace img[src*="med-"]{width:62px}
   .ns-hace h4{font-size:20px;margin-top:4px}
   .ns-quienes{gap:10px}
   .ns-quienes li{padding:14px 10px}
-  .ns-quienes img{width:76px;height:76px}
+  .ns-quienes img{max-width:130px}
   .ns-quienes b{font-size:17.5px}
   .ns-quienes span{font-size:14.5px}
   .ns-cifras{gap:10px}
