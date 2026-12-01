@@ -103,7 +103,7 @@ export function Topbar() {
     if (a.offsetLeft < w.scrollLeft || a.offsetLeft + a.offsetWidth > w.scrollLeft + w.clientWidth) w.scrollLeft = Math.max(0, a.offsetLeft - 24);
   }, [view]);
 
-  const inicio = (ev) => { ev.preventDefault(); irVista("tablon"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const inicio = (ev) => { ev.preventDefault(); irVista("nosotros"); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   /* Cuando las secciones no caben: flechas a los lados, rueda del ratón y arrastrar para recorrerlas */
   const [bordes, setBordes] = useState({ izq: false, der: false });
@@ -145,7 +145,7 @@ export function Topbar() {
     <div className="faja-top" aria-hidden="true"></div>
     <header className="topbar">
       <div className="topbar-in">
-        <a className="marca" href="#tablon" onClick={inicio} aria-label={en ? "Hampatu Ayllu, home" : "Hampatu Ayllu, inicio"}>
+        <a className="marca" href="#nosotros" onClick={inicio} aria-label={en ? "Hampatu Ayllu, about us" : "Hampatu Ayllu, quiénes somos"}>
           <img className="logo-tema logo-claro" src="/img/logo-claro.svg?v=12" width="789" height="843" alt="" />
           <img className="logo-tema logo-noche" src="/img/logo-noche.svg?v=12" width="789" height="843" alt="" />
           <span>Hampatu Ayllu</span>
