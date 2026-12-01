@@ -54,7 +54,7 @@ const HACEMOS = [
     en: ["With the communities", "Those who know the streams are those who live beside them. Villagers take part with a fair wage, insurance and agreements made in assembly."],
   },
   {
-    img: "med-lupino", es: ["Que cuidar valga la pena", "Recompensas por avistamientos verificados, artesanía con el sapo y proyectos que dejan algo bueno en cada pueblo."],
+    img: "hace-valga", es: ["Que cuidar valga la pena", "Recompensas por avistamientos verificados, artesanía con el sapo y proyectos que dejan algo bueno en cada pueblo."],
     en: ["Making care worth it", "Rewards for verified sightings, toad-themed crafts and projects that leave something good in every village."],
   },
 ];
