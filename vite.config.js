@@ -48,8 +48,10 @@ export default defineConfig(({ mode }) => {
   const url = buscar(["SUPABASE_URL"]);
   const key = buscar(["SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY"]);
   const sitio = "https://" + (env.VERCEL_PROJECT_PRODUCTION_URL || "hampatuayllu.vercel.app");
+  /* Contador de visitas: solo cuenta la web publicada, no las versiones de prueba de Vercel («preview») */
+  const contar = !env.VERCEL_ENV || env.VERCEL_ENV === "production";
   return {
     plugins: [react(), appInstalable(sitio)],
-    define: { __SB_URL__: JSON.stringify(url), __SB_KEY__: JSON.stringify(key) },
+    define: { __SB_URL__: JSON.stringify(url), __SB_KEY__: JSON.stringify(key), __CONTAR__: JSON.stringify(contar) },
   };
 });

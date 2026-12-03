@@ -1,6 +1,8 @@
 import { useApp } from "../AppContext.jsx";
 import { descargarApp } from "../lib/pwa.js";
+import { useVisitasPublicas } from "../lib/visitas.js";
 import Paseo from "./Paseo.jsx";
+import "./visitas.css";
 
 export function Agreements() {
   const { en } = useApp();
@@ -63,8 +65,34 @@ export function Footer() {
               <a className="btn-acc" href="#app" onClick={descargarApp}>{en ? "Get the app" : "Descarga la app"}</a>
             </div>
           )}
+          <VisitasPie />
         </div>
       </div>
     </footer>
+  );
+}
+
+/* Contador de visitas: el total sale en el pie solo si la coordinación lo enseña (Coordinación → Visitas) */
+function VisitasPie() {
+  const v = useVisitasPublicas();
+  if (!v || !v.total) return null;
+  return <div className="pie-visitas"><Contador total={v.total} desde={v.desde} /></div>;
+}
+
+/* Los números en casillas, como un contador de los de antes. También es la muestra de Coordinación → Visitas. */
+export function Contador({ total, desde }) {
+  const { en } = useApp();
+  const loc = en ? "en-GB" : "es-PE";
+  const n = Number(total) || 0, cifra = n.toLocaleString(loc);
+  const mes = desde ? new Date(desde + "T12:00:00").toLocaleDateString(loc, { month: "long", year: "numeric" }) : "";
+  const txt = (en ? (n === 1 ? "visit" : "visits") : n === 1 ? "visita" : "visitas") + (mes ? (en ? " since " : " desde ") + mes : "");
+  return (
+    <p className="contador">
+      <span className="contador-cifra" aria-hidden="true">
+        {[...cifra].map((c, i) => <span key={i} className={/\d/.test(c) ? "contador-d" : "contador-sep"}>{c}</span>)}
+      </span>
+      <span className="sr">{cifra} </span>
+      <span className="contador-txt">{txt}</span>
+    </p>
   );
 }

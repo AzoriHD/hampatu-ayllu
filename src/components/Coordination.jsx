@@ -15,6 +15,7 @@ import { Autor } from "./People.jsx";
 import { CandidaturasRecibidas } from "./Collaborate.jsx";
 import { DonacionesLista, Movimientos } from "./Finance.jsx";
 import { InformeForm, InformesLista } from "./Impact.jsx";
+import TabVisitas, { VisitasResumen } from "./Visitas.jsx";
 import { Aviso, Cargando, Confirmar, ErrorCarga, EstadoP, fechaCorta, Pestanas, useEnviar, useEt, useL, Vacio } from "./Kit.jsx";
 
 const MapaAvistamientos = lazy(() => import("./MapaAvistamientos.jsx"));
@@ -104,6 +105,7 @@ export default function Coordination() {
     ["resultados", L("Validar", "Validate"), n.resultados, NOTIS.coordinacion.color],
     /* los avistamientos solo los lee quien tiene permiso en la base de datos (is_admin) */
     ...(meta.admin || !REMOTE ? [["mapa", L("Mapa", "Map")]] : []),
+    ["visitas", L("Visitas", "Visits")],
     ...(permisos.admin ? [["permisos", L("Equipo y permisos", "Team and permissions")]] : []),
     ["registro", L("Registro", "Log")],
   ];
@@ -131,6 +133,7 @@ export default function Coordination() {
       {actual === "informes" && <TabInformes abrir={abrir === "informe"} />}
       {actual === "resultados" && <TabResultados />}
       {actual === "mapa" && <Suspense fallback={<div className="caja"><Cargando /></div>}><MapaAvistamientos /></Suspense>}
+      {actual === "visitas" && <TabVisitas />}
       {actual === "permisos" && permisos.admin && <TabPermisos />}
       {actual === "registro" && <TabRegistro />}
     </section>
@@ -210,7 +213,7 @@ function Bandeja({ pend, ir, avisNuevos }) {
           </>
         )}
       </div>
-      <EstadoGeneral pend={pend} />
+      <EstadoGeneral pend={pend} ir={ir} />
     </>
   );
 }
@@ -303,7 +306,7 @@ function ItemBandeja({ it, d, ir, comunidades, onHecho }) {
   );
 }
 
-function EstadoGeneral({ pend }) {
+function EstadoGeneral({ pend, ir }) {
   const { en } = useApp();
   const L = useL();
   const cif = useCifras();
@@ -318,6 +321,7 @@ function EstadoGeneral({ pend }) {
         <li>{L("Comunidades registradas: ", "Registered communities: ")}<b>{c.comunidades || 0}</b> · {L("participando en proyectos: ", "in projects: ")}<b>{c.comunidades_participantes || 0}</b></li>
         <li>{L("Proyectos publicados: ", "Published projects: ")}<b>{ps.filter((p) => p.publicado && !p.ejemplo).length}</b> · {L("borradores: ", "drafts: ")}<b>{ps.filter((p) => !p.publicado && !p.ejemplo).length}</b></li>
         {(c.fondos || []).map((f) => <li key={f.moneda}>{L("Recibido ", "Received ")}({f.moneda.toUpperCase()}): <b>{dinero(f.donaciones + f.otros, f.moneda, en)}</b></li>)}
+        <VisitasResumen onVer={() => ir("visitas")} />
         {!REMOTE && <li>{L("Versión de demostración: los datos se guardan solo en este navegador.", "Demo version: data is stored in this browser only.")}</li>}
       </ul>
     </div>
@@ -613,6 +617,7 @@ const TABLAS_R = {
   proyecto_actualizaciones: ["Actividad o resultado", "Activity or result", "proyectos"], oportunidades: ["Necesidad de colaboración", "Call for help", "candidaturas"],
   candidaturas: ["Candidatura", "Application", "candidaturas"], donaciones: ["Donación", "Donation", "dinero"],
   movimientos: ["Ingreso o gasto", "Income or spending", "dinero"], informes: ["Informe", "Report", "informes"],
+  visitas_ajustes: ["Contador de visitas", "Visit counter", ""],
 };
 const ACCIONES_R = { insert: ["creó", "created"], update: ["cambió", "changed"], delete: ["borró", "deleted"] };
 const CAMPOS_R = {
@@ -621,6 +626,7 @@ const CAMPOS_R = {
   nombre: ["nombre", "name"], titulo: ["título", "title"], importe: ["importe", "amount"], motivo_anulacion: ["motivo de anulación", "reason for cancelling"],
   nota: ["respuesta", "reply"], justificante: ["justificante", "receipt"], meta_fondos: ["objetivo", "goal"], descripcion: ["descripción", "description"],
   resumen: ["resumen", "summary"], fotos: ["fotos", "photos"], documentos: ["documentos", "documents"], concepto: ["concepto", "concept"],
+  publico: ["se ve en público", "shown publicly"],
 };
 const GRUPOS_R = [["", "Todo", "All"], ["proyectos", "Proyectos", "Projects"], ["comunidades", "Comunidades", "Communities"],
   ["candidaturas", "Candidaturas", "Applications"], ["dinero", "Dinero", "Money"], ["informes", "Informes", "Reports"], ["permisos", "Permisos", "Permissions"]];
