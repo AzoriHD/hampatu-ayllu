@@ -37,6 +37,15 @@ test("el día va por la hora de Perú (UTC−5)", () => {
   assert.equal(L.masDias("2026-03-01", -1), "2026-02-28");
 });
 
+test("las cifras llevan los miles con punto en español (también con cuatro cifras) y con coma en inglés", () => {
+  assert.equal(L.cifra(0), "0");
+  assert.equal(L.cifra(999), "999");
+  assert.equal(L.cifra(1814), "1.814");
+  assert.equal(L.cifra(12480), "12.480");
+  assert.equal(L.cifra(1234567), "1.234.567");
+  assert.equal(L.cifra(1814, true), "1,814");
+});
+
 test("una visita por navegador y día; la primera vez es una persona nueva", () => {
   assert.deepEqual(L.decidir(null, "2026-12-02"), { contar: true, nueva: true });
   assert.deepEqual(L.decidir({ primera: "2026-12-02", ultima: "2026-12-02" }, "2026-12-02"), { contar: false, nueva: false });

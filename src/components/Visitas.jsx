@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../AppContext.jsx";
 import { useCarga } from "../lib/tablas.js";
-import { cambiarPublico, cargarVisitas, diaPeru, porDias, porMeses, resumen, sinActivar } from "../lib/visitas.js";
+import { cambiarPublico, cargarVisitas, cifra, diaPeru, porDias, porMeses, resumen, sinActivar } from "../lib/visitas.js";
 import { Contador } from "./Agreements.jsx";
 import { Columnas } from "./Impact.jsx";
 import { Aviso, Cargando, ErrorCarga, fechaCorta, Pestanas, useEnviar, useL } from "./Kit.jsx";
@@ -30,9 +30,11 @@ export default function TabVisitas() {
   if (!datos) return <div className="caja">{cargando ? <Cargando /> : <ErrorCarga error={error} />}</div>;
 
   const r = resumen(datos.dias, hoy);
-  const num = (n) => n.toLocaleString(loc);
+  const num = (n) => cifra(n, en);
   const fmt = (v) => num(v) + " " + (v === 1 ? L("visita", "visit") : L("visitas", "visits"));
-  const eje = (v) => new Intl.NumberFormat(loc, { notation: v >= 10000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(v);
+  /* Un solo estilo en cada eje: abreviado («12,5 mil») solo si el gráfico llega a 10.000 */
+  const corto = new Intl.NumberFormat(en ? "en-GB" : "es-ES", { notation: "compact", maximumFractionDigits: 1 });
+  const ejeDe = (serie) => (Math.max(0, ...serie.map((d) => d.valor)) >= 10000 ? (v) => corto.format(v) : num);
   const conMeses = serieMeses.length >= 2;
   const v = conMeses && vista === "meses" ? "meses" : "dias";
   const tiles = [
@@ -58,9 +60,9 @@ export default function TabVisitas() {
             <div className="graficos">
               {conMeses && <Pestanas etiqueta={L("Ver", "View")} valor={v} onCambio={setVista} opciones={[["dias", L("Cada día", "Each day")], ["meses", L("Cada mes", "Each month")]]} />}
               {v === "meses" ? (
-                <Columnas key="meses" titulo={L("Visitas por mes", "Visits per month")} sub={serieMeses.length >= 12 ? L("Últimos 12 meses", "Last 12 months") : L("Desde que se cuenta", "Since counting began")} datos={serieMeses} fmt={fmt} eje={eje} cab={[L("Mes", "Month"), L("Visitas", "Visits")]} />
+                <Columnas key="meses" titulo={L("Visitas por mes", "Visits per month")} sub={serieMeses.length >= 12 ? L("Últimos 12 meses", "Last 12 months") : L("Desde que se cuenta", "Since counting began")} datos={serieMeses} fmt={fmt} eje={ejeDe(serieMeses)} cab={[L("Mes", "Month"), L("Visitas", "Visits")]} />
               ) : serieDias.length >= 2 ? (
-                <Columnas key="dias" titulo={L("Visitas por día", "Visits per day")} sub={serieDias.length >= 30 ? L("Últimos 30 días", "Last 30 days") : L("Desde que se cuenta", "Since counting began")} datos={serieDias} fmt={fmt} eje={eje} cab={[L("Día", "Day"), L("Visitas", "Visits")]} anchoEtiqueta={52} />
+                <Columnas key="dias" titulo={L("Visitas por día", "Visits per day")} sub={serieDias.length >= 30 ? L("Últimos 30 días", "Last 30 days") : L("Desde que se cuenta", "Since counting began")} datos={serieDias} fmt={fmt} eje={ejeDe(serieDias)} cab={[L("Día", "Day"), L("Visitas", "Visits")]} anchoEtiqueta={52} />
               ) : (
                 <p className="hint">{L("El gráfico de cada día aparecerá mañana, cuando haya visitas de más de un día.", "The daily chart will appear tomorrow, once there are visits from more than one day.")}</p>
               )}
@@ -113,12 +115,11 @@ export function VisitasResumen({ onVer }) {
   const { en } = useApp();
   const L = useL();
   const { datos, error } = useCarga(cargarVisitas);
-  const loc = en ? "en-GB" : "es-PE";
   if (sinActivar(error)) return <li>{L("Visitas a la web: ", "Website visits: ")}<b>{L("sin activar", "not turned on")}</b> {L("(falta pegar el bloque 21 de supabase.sql en Supabase)", "(block 21 of supabase.sql still has to be pasted into Supabase)")}</li>;
   if (!datos) return null;
   const r = resumen(datos.dias, diaPeru());
   return (
-    <li>{L("Visitas a la web: ", "Website visits: ")}<b>{r.hoy.toLocaleString(loc)}</b> {L("hoy", "today")} · <b>{r.semana.toLocaleString(loc)}</b> {L("en 7 días", "in 7 days")} · <b>{r.total.toLocaleString(loc)}</b> {L("en total", "in total")}{" "}
+    <li>{L("Visitas a la web: ", "Website visits: ")}<b>{cifra(r.hoy, en)}</b> {L("hoy", "today")} · <b>{cifra(r.semana, en)}</b> {L("en 7 días", "in 7 days")} · <b>{cifra(r.total, en)}</b> {L("en total", "in total")}{" "}
       <button type="button" className="linkbtn" onClick={onVer}>{L("Ver más", "See more")}</button></li>
   );
 }

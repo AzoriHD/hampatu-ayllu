@@ -23,6 +23,9 @@ const PROD = !!(import.meta.env && import.meta.env.PROD);
 const MARCA = "hampatu-visita", DEMO = "hampatu-visitas-demo";
 const DIA = 86400000;
 
+/* Cifras del contador: miles con punto en español, también con cuatro cifras (1.814); en inglés, con coma (1,814) */
+export const cifra = (n, en) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, en ? "," : ".");
+
 /* Día en Perú (UTC−5 todo el año, sin horario de verano), como «2026-12-02» */
 export const diaPeru = (ms = Date.now()) => new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
 export const masDias = (dia, n) => new Date(Date.parse(dia + "T00:00:00Z") + n * DIA).toISOString().slice(0, 10);

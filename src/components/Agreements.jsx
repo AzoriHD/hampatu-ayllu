@@ -1,6 +1,6 @@
 import { useApp } from "../AppContext.jsx";
 import { descargarApp } from "../lib/pwa.js";
-import { useVisitasPublicas } from "../lib/visitas.js";
+import { cifra as aCifra, useVisitasPublicas } from "../lib/visitas.js";
 import Paseo from "./Paseo.jsx";
 import "./visitas.css";
 
@@ -83,7 +83,7 @@ function VisitasPie() {
 export function Contador({ total, desde }) {
   const { en } = useApp();
   const loc = en ? "en-GB" : "es-PE";
-  const n = Number(total) || 0, cifra = n.toLocaleString(loc);
+  const n = Number(total) || 0, cifra = aCifra(n, en);
   const mes = desde ? new Date(desde + "T12:00:00").toLocaleDateString(loc, { month: "long", year: "numeric" }) : "";
   const txt = (en ? (n === 1 ? "visit" : "visits") : n === 1 ? "visita" : "visitas") + (mes ? (en ? " since " : " desde ") + mes : "");
   return (
