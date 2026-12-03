@@ -15,7 +15,7 @@ export default function Hero() {
     <section className="portada" aria-labelledby="h-portada">
       <div className="wrap portada-in">
         <div className="manta">
-          {/* El sapo verde pasea por el borde de arriba: va, se sienta (y a veces caza una mosca), se da la vuelta y vuelve */}
+          {/* El sapo verde vive en el borde de arriba: pasea, se para, te mira, caza moscas y reacciona si lo tocas (Paseo.jsx) */}
           <Paseo color="verde" />
           {/* Logo: versión clara y versión de noche; el CSS enseña la que toca según el tema */}
           <img className="manta-logo logo-tema logo-claro" src="/img/logo-claro.svg?v=12" width="789" height="843"

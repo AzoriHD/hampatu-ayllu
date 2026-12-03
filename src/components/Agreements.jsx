@@ -41,7 +41,7 @@ export function Footer() {
     <footer className="pie">
       <div className="wrap">
         <div className="pie-card">
-          <Paseo color="amarillo" className="paseo-pie" />
+          <Paseo color="amarillo" className="paseo-pie" derecha />
           <div className="pie-marca">
             <img className="logo-tema logo-claro" src="/img/logo-claro.svg?v=12" width="789" height="843" alt="" loading="lazy" />
             <img className="logo-tema logo-noche" src="/img/logo-noche.svg?v=12" width="789" height="843" alt="" loading="lazy" />
