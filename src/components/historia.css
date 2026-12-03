@@ -251,7 +251,7 @@
 .hs-escena[data-cap="busca"]:not(.hs-encontrado){cursor:crosshair}
 .hs-oculto{transform-box:fill-box;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.2,1.4,.4,1)}
 .hs-escena:not([data-tocado]):not(.hs-encontrado) .hs-oculto{opacity:0}
-.hs-encontrado .hs-oculto{transform:scale(1.7)}
+.hs-encontrado .hs-oculto{transform:scale(2.1)}
 .hs-oculto-sombra{fill:rgb(0 0 0 / .45)}
 .hs-ojo{fill:#fff;opacity:0;filter:drop-shadow(0 0 3px #fff6d8) drop-shadow(0 0 6px #ffe7a0)}
 .hs-aro{fill:none;stroke:#ffc24d;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
