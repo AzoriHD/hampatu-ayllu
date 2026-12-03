@@ -162,6 +162,8 @@ h1{font:800 clamp(60px,10.4vw,128px)/.84 var(--display);font-stretch:76%;letter-
 .portada-historia:hover{transform:translate(-1px,-1px)}
 @media (prefers-reduced-motion:no-preference){.portada-historia svg{animation:bajar-historia 2.4s ease-in-out infinite}}
 @keyframes bajar-historia{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(5px)}}
+/* Hueco de la historia mientras se carga (Historia.jsx va en su propio archivo) */
+.hs-reserva{height:calc(100vh - var(--top-h));background:#02040b}
 @media (max-width:760px){
   .portada{padding:92px 0 34px}
   .manta{box-shadow:6px 6px 0 rgb(43 25 11 / .88);border-radius:18px;padding-top:34px}

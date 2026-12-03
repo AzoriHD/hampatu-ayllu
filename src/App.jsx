@@ -19,7 +19,6 @@ import Rewards from "./components/Rewards.jsx";
 import { VistoModal } from "./components/Sighting.jsx";
 import Discover from "./components/Discover.jsx";
 import About from "./components/About.jsx";
-import Historia from "./components/Historia.jsx";
 import Messages from "./components/Messages.jsx";
 import { iniciarMensajes } from "./lib/mensajes.js";
 import { Agreements, Footer } from "./components/Agreements.jsx";
@@ -27,6 +26,8 @@ import AdminZone from "./components/Admin.jsx";
 import { AccountPanel } from "./components/Account.jsx";
 import { People, Profile } from "./components/People.jsx";
 /* Secciones de la ampliación: se descargan al abrirlas, para que la app siga abriendo rápido con poca cobertura */
+/* La historia va aparte: pesa lo suyo y así no engorda la carga del resto de la web */
+const Historia = lazy(() => import("./components/Historia.jsx"));
 const Support = lazy(() => import("./components/Support.jsx"));
 const Projects = lazy(() => import("./components/Projects.jsx"));
 const ProjectPage = lazy(() => import("./components/Projects.jsx").then((m) => ({ default: m.ProjectPage })));
@@ -291,7 +292,7 @@ export default function App() {
       <Hero />
       <FajaRanas />
       {/* «El sapo que volvió»: la historia de la especie, entre la portada y «Quiénes somos» */}
-      {view === "nosotros" && <Historia />}
+      {view === "nosotros" && <Suspense fallback={<div className="hs-reserva" aria-hidden="true"></div>}><Historia /></Suspense>}
       <main className="wrap">
         <div className="ancla" ref={tabsRef} aria-hidden="true"></div>
         <AdminZone />
