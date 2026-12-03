@@ -136,6 +136,15 @@ test("al abrir la web: cuenta una vez hoy, no otra vez hoy y sí mañana (sin se
   } finally { mock.timers.reset(); }
 });
 
+test("si falta el bloque 21 en Supabase, Coordinación lo dice (y un «sin permiso» no se confunde con eso)", () => {
+  assert.equal(L.sinActivar({ code: "PGRST205", message: "Could not find the table 'public.visitas' in the schema cache" }), true);
+  assert.equal(L.sinActivar({ code: "PGRST202", message: "Could not find the function public.contar_visita(nueva) in the schema cache" }), true);
+  assert.equal(L.sinActivar({ code: "42P01", message: "relation \"public.visitas\" does not exist" }), true);
+  assert.equal(L.sinActivar({ code: "42501", message: "permission denied for table visitas" }), false);
+  assert.equal(L.sinActivar({ message: "Failed to fetch" }), false);
+  assert.equal(L.sinActivar(null), false);
+});
+
 test("el total solo sale en la web si la coordinación lo enseña", async () => {
   assert.equal(await L.visitasPublicas(), null);
   await L.cambiarPublico(true);
