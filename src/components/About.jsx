@@ -60,7 +60,7 @@ const HACEMOS = [
 ];
 
 const PASOS = [
-  { es: ["Asamblea y permisos", "Presentamos el trabajo a cada comunidad y a la jefatura del parque, y acordamos juntos cómo se hace."], en: ["Assembly and permits", "We present the work to each community and to the park authority, and agree together how it will be done."] },
+  { es: ["Asamblea y permisos", "Presentamos el trabajo a cada comunidad y a las autoridades de la zona, y acordamos juntos cómo se hace."], en: ["Assembly and permits", "We present the work to each community and to the local authorities, and agree together how it will be done."] },
   { es: ["Formación", "Comuneros y equipo aprenden a reconocer al sapo, a registrarlo y a desinfectar botas y material."], en: ["Training", "Villagers and team learn to recognise the toad, record it and disinfect boots and gear."] },
   { es: ["Recorridos por tramos", "Cada quebrada se divide en tramos. En cada tramo camina un grupo pequeño, siempre con comuneros de la zona."], en: ["Walking in sections", "Each stream is split into sections. A small group walks each one, always with local villagers."] },
   { es: ["Resultados para todos", "Lo que encontramos vuelve primero a la comunidad, y luego a la ciencia y a las autoridades que pueden protegerlo."], en: ["Results for everyone", "What we find goes back to the community first, then to science and to the authorities who can protect it."] },
@@ -191,10 +191,10 @@ export default function About() {
       <div className="caja ns-como" id="ns-como">
         <div className="ns-como-txt">
           <p className="ns-kicker">{en ? "Our first expedition · in preparation" : "Nuestra primera salida · en preparación"}</p>
-          <h3 className="ns-h2">{en ? "Searching the streams of Huascarán" : "Buscarlo en las quebradas del Huascarán"}</h3>
+          <h3 className="ns-h2">{en ? "Searching the streams of Pomabamba" : "Buscarlo en las quebradas de Pomabamba"}</h3>
           <p>{en
-            ? "In 2024 and 2026 the hampatu turned up again in Áncash, after more than 12 years without records there. We will search for it in the streams of Huascarán National Park, together with the communities who live there."
-            : "En 2024 y 2026 el hampatu volvió a aparecer en Áncash, tras más de 12 años sin registros allí. Vamos a buscarlo en las quebradas del Parque Nacional Huascarán, junto a las comunidades que viven en la zona."}</p>
+            ? "In 2024 and 2026 the hampatu turned up again in Áncash, after more than 12 years without records there. We will search for it in the streams of Pomabamba, together with the communities who live there."
+            : "En 2024 y 2026 el hampatu volvió a aparecer en Áncash, tras más de 12 años sin registros allí. Vamos a buscarlo en las quebradas de Pomabamba, junto a las comunidades que viven en la zona."}</p>
           <ol className="ns-pasos">
             {PASOS.map((p, i) => { const [h, txt] = L(p); return <li key={i}><b>{h}</b><span>{txt}</span></li>; })}
           </ol>
