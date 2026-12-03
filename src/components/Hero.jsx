@@ -9,7 +9,7 @@ import Paseo from "./Paseo.jsx";
 
 /* Portada: el tejido de rombos de fondo y, encima, la «manta» con el nombre. */
 export default function Hero() {
-  const { t, en, data, esApp } = useApp();
+  const { t, en, data, esApp, view } = useApp();
   const nc = data.comunidades.length, na = data.avisos.length;
   return (
     <section className="portada" aria-labelledby="h-portada">
@@ -35,6 +35,13 @@ export default function Hero() {
             {!esApp && <a className="btn-linea" href="#app" onClick={descargarApp}><Svg width="2" d={ICONO_APP} />{en ? "Get the app" : "Descarga la app"}</a>}
           </div>
         </div>
+        {/* Debajo, en «Quiénes somos», empieza la historia del sapo (Historia.jsx) */}
+        {view === "nosotros" && (
+          <a className="portada-historia" href="#historia">
+            <span><b>{en ? "The toad that came back" : "El sapo que volvió"}</b>{en ? "Its story, as you scroll" : "Su historia, al bajar"}</span>
+            <Svg width="2.4" d='<path d="M12 4v15M6 13l6 6 6-6"/>' />
+          </a>
+        )}
       </div>
     </section>
   );

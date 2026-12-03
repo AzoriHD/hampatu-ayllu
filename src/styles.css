@@ -153,6 +153,15 @@ h1{font:800 clamp(60px,10.4vw,128px)/.84 var(--display);font-stretch:76%;letter-
 .cifras span{display:inline-flex;align-items:baseline;gap:7px;padding:7px 15px;border-radius:999px;background:var(--maiz);font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums}
 .cifras b{font:800 23px/1 var(--display)}
 .portada-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+/* Enlace a «El sapo que volvió», que empieza justo debajo de la portada */
+.portada-historia{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:max-content;max-width:100%;margin:clamp(26px,4vw,40px) auto 0;
+  padding:10px 12px 10px 22px;border-radius:999px;background:#120c06;color:#fbf0d4;border:2px solid var(--edge);box-shadow:var(--sombra);text-decoration:none}
+.portada-historia span{display:grid;gap:1px;font-size:14.5px;line-height:1.2;color:rgb(251 240 212 / .78)}
+.portada-historia b{font:800 21px/1.05 var(--display);font-stretch:84%;color:#fbf0d4}
+.portada-historia svg{width:40px;height:40px;padding:9px;border-radius:50%;background:#eaa92c;color:#140d06;flex:none}
+.portada-historia:hover{transform:translate(-1px,-1px)}
+@media (prefers-reduced-motion:no-preference){.portada-historia svg{animation:bajar-historia 2.4s ease-in-out infinite}}
+@keyframes bajar-historia{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(5px)}}
 @media (max-width:760px){
   .portada{padding:92px 0 34px}
   .manta{box-shadow:6px 6px 0 rgb(43 25 11 / .88);border-radius:18px;padding-top:34px}

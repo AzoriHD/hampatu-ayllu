@@ -19,6 +19,7 @@ import Rewards from "./components/Rewards.jsx";
 import { VistoModal } from "./components/Sighting.jsx";
 import Discover from "./components/Discover.jsx";
 import About from "./components/About.jsx";
+import Historia from "./components/Historia.jsx";
 import Messages from "./components/Messages.jsx";
 import { iniciarMensajes } from "./lib/mensajes.js";
 import { Agreements, Footer } from "./components/Agreements.jsx";
@@ -92,7 +93,8 @@ export default function App() {
   /* Ficha abierta de un proyecto o una comunidad, o proyecto al que donar: {tipo, id, k} */
   const [detalle, setDetalle] = useState(() => { const d = detalleDelHash(); return d ? { ...d, k: 0 } : null; });
   /* Quien entra a la web sin un enlace a una sección ve primero «Quiénes somos» (la app instalada abre en el tablón) */
-  const [view, setView] = useState(() => (perfilDelHash() ? "perfil" : detalleDelHash() ? detalleDelHash().tipo : inicioAviso ? "tablon" : !window.location.hash && !esApp ? "nosotros" : viewOf(window.location.hash)));
+  /* «El sapo que volvió» (#historia) va encima de «Quiénes somos»: su enlace abre esa sección */
+  const [view, setView] = useState(() => (perfilDelHash() ? "perfil" : detalleDelHash() ? detalleDelHash().tipo : inicioAviso ? "tablon" : (!window.location.hash && !esApp) || window.location.hash === "#historia" ? "nosotros" : viewOf(window.location.hash)));
   const [zona, setZona] = useState("");
   const [q, setQ] = useState("");
   const [abiertos, setAbiertos] = useState(() => (inicioAviso ? { [inicioAviso]: 1 } : {}));
@@ -109,6 +111,12 @@ export default function App() {
     if (bajar) setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   }, []);
 
+  /* Ir a la historia: abre «Quiénes somos» si hace falta y baja hasta ella */
+  const irHistoria = useCallback(() => {
+    setView("nosotros"); marcarHash("historia");
+    setTimeout(() => document.getElementById("historia")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+  }, []);
+
   /* Si se entra con un enlace a una sección (#app, #calendario…), se abre ya en ella */
   useEffect(() => {
     const h = window.location.hash;
@@ -121,6 +129,7 @@ export default function App() {
     const onHash = () => {
       const a = avisoDelHash(), pf = perfilDelHash(), dt = detalleDelHash();
       if (window.location.hash === "#visto") { setVisto(true); return; }
+      if (window.location.hash === "#historia") { irHistoria(); return; }
       if (dt) { setDetalle({ ...dt, k: Date.now() }); setView(dt.tipo); tabsRef.current?.scrollIntoView({ block: "start" }); }
       else if (pf) { setPerfil({ id: pf, k: Date.now() }); setView("perfil"); }
       else if (a) { setView("tablon"); setZona(""); setAbiertos((o) => ({ ...o, [a]: 1 })); setDestino({ id: "a-" + a, block: "start" }); }
@@ -132,6 +141,7 @@ export default function App() {
       if (!enl) return;
       const v = enl.getAttribute("href").slice(1);
       if (v === "visto") { ev.preventDefault(); setVisto(true); return; }
+      if (v === "historia") { ev.preventDefault(); irHistoria(); return; }
       if (!VIEWS.includes(v)) return;
       ev.preventDefault();
       if (v === "apoya") setDetalle(null);
@@ -140,7 +150,7 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     document.addEventListener("click", onClick);
     return () => { window.removeEventListener("hashchange", onHash); document.removeEventListener("click", onClick); };
-  }, [irVista]);
+  }, [irVista, irHistoria]);
 
   /* En la app, la página «App» (descargar e instalar) no existe: lleva al tablón */
   useEffect(() => { if (esApp && view === "app") irVista("tablon"); }, [esApp, view, irVista]);
@@ -280,6 +290,8 @@ export default function App() {
       <Topbar />
       <Hero />
       <FajaRanas />
+      {/* «El sapo que volvió»: la historia de la especie, entre la portada y «Quiénes somos» */}
+      {view === "nosotros" && <Historia />}
       <main className="wrap">
         <div className="ancla" ref={tabsRef} aria-hidden="true"></div>
         <AdminZone />
