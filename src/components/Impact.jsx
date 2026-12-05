@@ -192,10 +192,11 @@ function Graficos({ c }) {
 
 /* Marcas: barras finas (≤ 24 px), extremo redondeado de 4 px y base recta, 2 px de aire entre barras,
    rejilla fina y discreta, una sola serie (sin leyenda) y tabla con los datos. Color validado en claro y oscuro. */
-function escala(max) {
+function escala(max, entero) {
   if (max <= 0) return { tope: 1, pasos: [0, 1] };
   const p = Math.pow(10, Math.floor(Math.log10(max))), n = max / p;
-  const paso = (n <= 1.5 ? 0.25 : n <= 3 ? 0.5 : n <= 6 ? 1 : 2) * p;
+  let paso = (n <= 1.5 ? 0.25 : n <= 3 ? 0.5 : n <= 6 ? 1 : 2) * p;
+  if (entero && !Number.isInteger(paso)) paso = paso < 1 ? 1 : 5; /* cosas que se cuentan (visitas): sin medias */
   const tope = Math.ceil(max / paso) * paso, pasos = [];
   for (let v = 0; v <= tope + paso / 2; v += paso) pasos.push(v);
   return { tope, pasos };
@@ -221,15 +222,19 @@ function useAncho(ref, inicial) {
   return w;
 }
 
-function Columnas({ titulo, sub, datos, fmt }) {
+/* También para contar cosas (visitas): «eje» escribe los números sin céntimos y «anchoEtiqueta» (px) deja
+   en el eje solo las etiquetas que caben (con 30 días, una de cada pocas) */
+export function Columnas({ titulo, sub, datos, fmt, eje, cab, anchoEtiqueta }) {
   const { en } = useApp();
   const L = useL();
   const [act, setAct] = useState(-1);
   const caja = useRef(null);
   const W = useAncho(caja, 640), H = 240, iz = 44, ab = 28, ar = 18, de = 6;
-  const cada = W < 480 ? 2 : 1; /* en pantallas estrechas, un mes sí y otro no en el eje */
-  const { tope, pasos } = escala(Math.max(...datos.map((d) => d.valor)));
+  const num = eje || ((v) => corto(v, en));
+  const { tope, pasos } = escala(Math.max(...datos.map((d) => d.valor)), !!eje);
   const banda = (W - iz - de) / datos.length, ancho = Math.min(24, banda - 2);
+  /* en pantallas estrechas, un mes sí y otro no en el eje */
+  const cada = anchoEtiqueta ? Math.max(1, Math.ceil(anchoEtiqueta / banda)) : W < 480 ? 2 : 1;
   const y = (v) => H - ab - (v / tope) * (H - ab - ar);
   const imax = datos.reduce((m, d, i) => (d.valor > datos[m].valor ? i : m), 0), ult = datos.length - 1;
   return (
@@ -237,14 +242,14 @@ function Columnas({ titulo, sub, datos, fmt }) {
       <figcaption><b>{titulo}</b><span className="meta">{sub}</span></figcaption>
       <div className="g-lienzo" ref={caja} onMouseLeave={() => setAct(-1)}>
         <svg viewBox={"0 0 " + W + " " + H} width={W} height={H} role="img" aria-label={titulo}>
-          {pasos.map((v) => <g key={v}><line className="g-rejilla" x1={iz} x2={W - de} y1={y(v)} y2={y(v)} /><text className="g-eje" x={iz - 8} y={y(v) + 4} textAnchor="end">{corto(v, en)}</text></g>)}
+          {pasos.map((v) => <g key={v}><line className="g-rejilla" x1={iz} x2={W - de} y1={y(v)} y2={y(v)} /><text className="g-eje" x={iz - 8} y={y(v) + 4} textAnchor="end">{num(v)}</text></g>)}
           {datos.map((d, i) => {
             const cx = iz + banda * i + banda / 2, h = H - ab - y(d.valor), r = Math.min(4, h);
             return (
               <g key={d.k} tabIndex={0} role="img" aria-label={d.titulo + ": " + fmt(d.valor)} onMouseEnter={() => setAct(i)} onFocus={() => setAct(i)} onBlur={() => setAct(-1)}>
                 <rect className="g-hit" x={cx - banda / 2} y={ar} width={banda} height={H - ab - ar} />
                 {d.valor > 0 && <path className={"g-barra" + (act === i ? " activa" : "")} d={`M${cx - ancho / 2},${H - ab} V${y(d.valor) + r} Q${cx - ancho / 2},${y(d.valor)} ${cx - ancho / 2 + r},${y(d.valor)} H${cx + ancho / 2 - r} Q${cx + ancho / 2},${y(d.valor)} ${cx + ancho / 2},${y(d.valor) + r} V${H - ab} Z`} />}
-                {(i === imax || i === ult) && d.valor > 0 && <text className="g-valor" x={cx} y={y(d.valor) - 6} textAnchor="middle">{corto(d.valor, en)}</text>}
+                {(i === imax || i === ult) && d.valor > 0 && <text className="g-valor" x={cx} y={y(d.valor) - 6} textAnchor="middle">{num(d.valor)}</text>}
                 {(ult - i) % cada === 0 && <text className="g-eje" x={cx} y={H - 9} textAnchor="middle">{d.etiqueta}</text>}
               </g>
             );
@@ -253,7 +258,7 @@ function Columnas({ titulo, sub, datos, fmt }) {
         </svg>
         <Tooltip d={datos[act]} fmt={fmt} x={act >= 0 ? ((iz + banda * act + banda / 2) / W) * 100 : 0} y={act >= 0 ? (y(datos[act].valor) / H) * 100 : 0} />
       </div>
-      <TablaDatos datos={datos} fmt={fmt} cab={[L("Mes", "Month"), L("Importe", "Amount")]} />
+      <TablaDatos datos={datos} fmt={fmt} cab={cab || [L("Mes", "Month"), L("Importe", "Amount")]} />
     </figure>
   );
 }

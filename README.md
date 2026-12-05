@@ -114,6 +114,22 @@ con los botones y las flechas del teclado. Botones: deshacer, paso, mensaje priv
 dinero, material, tiempo o transporte; llega como mensaje privado y queda apuntado en «Pueden ayudar») o me interesa
 (en Ofrecen) y me gusta. Lo ya visto se recuerda en el navegador; abajo sale la lista de «Te gustaron».
 
+## Contador de visitas
+
+Cuántas veces se entra en la web (`src/lib/visitas.js`, bloque 21 de `supabase.sql`). Cada navegador cuenta una vez al día
+(de medianoche a medianoche, hora de Perú) y se sabe si es la primera vez que entra desde ese navegador («personas
+distintas», aproximado: el móvil y el ordenador de la misma persona cuentan como dos). No se guarda quién entra: ni cuenta,
+ni IP, ni ningún identificador; en el navegador solo quedan las fechas de la primera y la última visita contada. No cuentan
+los robots (buscadores y similares), las cuentas de coordinación ni las versiones de prueba de Vercel (`VERCEL_ENV` distinto
+de `production`) ni la web abierta en el propio ordenador (`localhost`).
+
+- **Coordinación → Visitas**: hoy, últimos 7 y 30 días, total, personas distintas y gráficos por día y por mes. En
+  «Por hacer → Estado general» sale un resumen.
+- **En la web**: el total sale en el pie de todas las páginas solo si la coordinación marca «Enseñar el total de visitas»
+  (queda en el registro de cambios). Nadie puede cambiar las cifras a mano, tampoco la coordinación.
+- Para activarlo en una base de datos que ya existe, pega en Supabase → SQL Editor solo el bloque 21 de `supabase.sql`.
+  Mientras no esté, la web funciona igual y no cuenta.
+
 ## Ampliación: proyectos, comunidades, colabora, financiación e impacto
 
 Cinco módulos conectados entre sí:
@@ -180,6 +196,7 @@ entero: se puede ejecutar más de una vez). Crea:
 | 14 | `informes`, la carpeta pública `documentos` y la función `cifras_publicas()` |
 | 15 | `auditoria` (registro de cambios) |
 | 20 | `entidades` (página «Entidades colaboradoras»; solo la coordinación las añade y publica) |
+| 21 | `visitas` y `visitas_ajustes`, `contar_visita()` y `visitas_publicas()` (ver «Contador de visitas») |
 
 Los datos financieros privados (donaciones, movimientos, justificantes) nunca son públicos: lo público sale solo de
 `cifras_publicas()`, que suma registros verificados (pagos confirmados por la pasarela, movimientos verificados,
@@ -253,6 +270,8 @@ npm test
   permisos (quién ve, crea, cambia y borra cada cosa).
 - `pruebas/checkout.test.mjs` y `pruebas/webhook.test.mjs`: el inicio de pago y los avisos de Stripe (pagos, duplicados,
   cuotas mensuales, reembolsos), con Stripe y Supabase simulados.
+- `pruebas/visitas.test.mjs`: el contador de visitas en el navegador (una vez al día en hora de Perú, robots, pestañas de
+  fondo, cifras y gráficos).
 
 ## App instalable (celular y computadora)
 

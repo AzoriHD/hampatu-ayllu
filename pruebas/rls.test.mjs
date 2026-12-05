@@ -380,3 +380,50 @@ test("comunidades: relevo automático de representante", async () => {
   await db.query("delete from docs where col='comunidades' and id='r1'");
   assert.equal((await db.query("select count(*)::int n from comunidad_miembros where comunidad='r1'")).rows[0].n, 0, "borrar la comunidad sigue funcionando");
 });
+
+test("contador de visitas: cuenta sin saber quién entra y solo lo lee la coordinación", async () => {
+  const db = await nueva();
+  const U = { u1: "00000000-0000-0000-0000-000000000031", coord: "00000000-0000-0000-0000-00000000003c", admin: "00000000-0000-0000-0000-00000000003a" };
+  for (const [k, id] of Object.entries(U)) await db.query("insert into auth.users values ($1, $2)", [id, k + "@x.pe"]);
+  await db.query("insert into public.admin_emails values ('admin@x.pe')");
+  await db.query("insert into public.roles_usuario (user_id, rol) values ($1, 'coordinador')", [U.coord]);
+  async function como(quien, q, p = []) {
+    if (quien === "anon") await db.exec(`set role anon; select set_config('request.jwt.claims', '{"role":"anon"}', false);`);
+    else await db.exec(`set role authenticated; select set_config('request.jwt.claims', '${JSON.stringify({ sub: U[quien], email: quien + "@x.pe", role: "authenticated", is_anonymous: false })}', false);`);
+    try { return await db.query(q, p); } finally { await db.exec("reset role; select set_config('request.jwt.claims', '', false);"); }
+  }
+  const falla = async (quien, q) => { try { await como(quien, q); return false; } catch (e) { return true; } };
+  const hoy = (await db.query("select (now() at time zone 'America/Lima')::date::text d")).rows[0].d;
+  const cifras = async () => (await db.query("select dia::text, visitas, nuevas from visitas order by dia")).rows;
+
+  await como("anon", "select contar_visita(true)");
+  await como("anon", "select contar_visita()");
+  await como("u1", "select contar_visita(false)");
+  await como("coord", "select contar_visita(true)");
+  await como("admin", "select contar_visita(true)");
+  assert.deepEqual(await cifras(), [{ dia: hoy, visitas: 3, nuevas: 1 }], "cuentan las visitas de todos menos la coordinación, en el día de Perú");
+
+  assert.equal((await como("anon", "select * from visitas")).rows.length, 0, "anon no ve las cifras");
+  assert.equal((await como("u1", "select * from visitas")).rows.length, 0, "una cuenta normal no ve las cifras");
+  assert.equal((await como("coord", "select * from visitas")).rows.length, 1, "la coordinación las ve");
+  assert.equal((await como("admin", "select * from visitas")).rows.length, 1, "la administración las ve");
+  assert.ok(await falla("anon", "insert into visitas (dia, visitas) values ('2020-01-01', 999)"), "nadie mete visitas a mano");
+  assert.equal((await como("u1", "update visitas set visitas = 999")).affectedRows, 0);
+  assert.equal((await como("coord", "update visitas set visitas = 999")).affectedRows, 0, "ni la coordinación cambia las cifras");
+  assert.equal((await como("admin", "delete from visitas")).affectedRows, 0, "ni las borra");
+  assert.deepEqual(await cifras(), [{ dia: hoy, visitas: 3, nuevas: 1 }]);
+
+  assert.equal((await como("anon", "select visitas_publicas() p")).rows[0].p, null, "el total no se enseña mientras la coordinación no lo active");
+  assert.equal((await como("u1", "update visitas_ajustes set publico = true")).affectedRows, 0, "una cuenta normal no lo activa");
+  assert.ok(await falla("u1", "insert into visitas_ajustes (id, publico) values (false, true)"));
+  assert.equal((await como("coord", "update visitas_ajustes set publico = true")).affectedRows, 1, "la coordinación lo activa");
+  assert.deepEqual((await como("anon", "select visitas_publicas() p")).rows[0].p, { total: 3, personas: 1, desde: hoy }, "y entonces cualquiera ve el total");
+  const reg = (await db.query("select tabla, accion, por, cambios from auditoria where tabla = 'visitas_ajustes'")).rows;
+  assert.equal(reg.length, 1, "queda en el registro de cambios");
+  assert.equal(reg[0].por, U.coord);
+  assert.deepEqual(reg[0].cambios, { publico: [false, true] });
+
+  await db.exec(readFileSync(new URL("../supabase.sql", import.meta.url), "utf8"));
+  assert.equal((await db.query("select publico from visitas_ajustes")).rows[0].publico, true, "volver a pegar supabase.sql no apaga el contador público");
+  assert.deepEqual(await cifras(), [{ dia: hoy, visitas: 3, nuevas: 1 }], "ni borra las cifras");
+});

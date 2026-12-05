@@ -1,0 +1,14 @@
+/* Contador de visitas: el total en el pie de la web (si la coordinación lo enseña) y Coordinación → Visitas */
+.pie-visitas{position:relative;z-index:1;display:flex;justify-content:center;width:100%;max-width:52ch;padding-top:16px;border-top:1.5px dashed var(--line)}
+.contador{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:0;color:var(--muted);font-size:15.5px;line-height:1.3}
+/* Los números en casillas, como un contador de los de antes */
+.contador-cifra{display:inline-flex;align-items:flex-end;gap:3px}
+.contador-d{display:inline-grid;place-items:center;min-width:26px;height:34px;padding:0 3px;border-radius:7px;background:var(--ink);color:var(--manta);
+  font:800 21px/1 var(--display);font-stretch:86%;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 rgb(0 0 0 / .3)}
+.contador-sep{font:800 21px/1 var(--display);color:var(--ink);padding:0 1px 3px}
+/* Las cinco cifras llenan la fila; en el móvil, de dos en dos */
+.tiles.tiles-visitas{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.visitas-muestra{display:flex;justify-content:center;margin-top:12px;padding:18px 14px;border:1.5px dashed var(--line);border-radius:var(--r);background:var(--lana)}
+/* styles.css se carga después: con dos clases, esto manda */
+.check-mini.visitas-check{align-items:flex-start;font-size:16px;line-height:1.4}
+.check-mini.visitas-check input{margin-top:2px;flex:none}

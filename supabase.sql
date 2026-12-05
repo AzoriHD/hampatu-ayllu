@@ -1540,3 +1540,54 @@ create policy "entidades: cambiar" on public.entidades for update to authenticat
 create policy "entidades: borrar" on public.entidades for delete to authenticated using (public.es_coordinador());
 drop trigger if exists entidades_auditar on public.entidades;
 create trigger entidades_auditar after insert or update or delete on public.entidades for each row execute function public.auditar();
+
+-- 21. CONTADOR DE VISITAS: cuántas veces se entra en la web, día a día (días de medianoche a medianoche, hora de Perú).
+-- Cada navegador cuenta una vez al día. No se guarda quién entra (ni cuenta, ni IP, ni ningún identificador):
+-- solo cuántas visitas hay cada día y cuántas son de un navegador que entra por primera vez («nuevas»).
+-- Las cuentas de coordinación no cuentan. Las cifras solo las lee la coordinación; el total sale en el pie de la web
+-- solo si la coordinación lo activa (visitas_ajustes.publico). Nadie puede cambiar las cifras a mano.
+-- Si la base de datos ya existe, pega solo este bloque. Se puede ejecutar más de una vez.
+create table if not exists public.visitas (
+  dia date primary key,
+  visitas integer not null default 0 check (visitas >= 0),
+  nuevas integer not null default 0 check (nuevas >= 0)
+);
+alter table public.visitas enable row level security;
+drop policy if exists "visitas: leer" on public.visitas;
+create policy "visitas: leer" on public.visitas for select to authenticated using (public.es_coordinador());
+
+create table if not exists public.visitas_ajustes (
+  id boolean primary key default true check (id),
+  publico boolean not null default false
+);
+alter table public.visitas_ajustes enable row level security;
+insert into public.visitas_ajustes (id) values (true) on conflict (id) do nothing;
+drop policy if exists "visitas ajustes: leer" on public.visitas_ajustes;
+drop policy if exists "visitas ajustes: cambiar" on public.visitas_ajustes;
+create policy "visitas ajustes: leer" on public.visitas_ajustes for select to anon, authenticated using (true);
+create policy "visitas ajustes: cambiar" on public.visitas_ajustes for update to authenticated
+  using (public.es_coordinador()) with check (public.es_coordinador());
+drop trigger if exists visitas_ajustes_auditar on public.visitas_ajustes;
+create trigger visitas_ajustes_auditar after update on public.visitas_ajustes for each row execute function public.auditar();
+
+-- Una visita más hoy (la web la pide una vez al día por navegador; ver src/lib/visitas.js)
+create or replace function public.contar_visita(nueva boolean default false) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.es_coordinador() then return; end if;
+  insert into public.visitas as v (dia, visitas, nuevas)
+    values ((now() at time zone 'America/Lima')::date, 1, case when nueva then 1 else 0 end)
+  on conflict (dia) do update set visitas = v.visitas + 1, nuevas = v.nuevas + excluded.nuevas;
+end $$;
+revoke execute on function public.contar_visita(boolean) from public;
+grant execute on function public.contar_visita(boolean) to anon, authenticated;
+
+-- El total para el pie de la web: vacío (null) mientras la coordinación no lo enseñe
+create or replace function public.visitas_publicas() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when coalesce((select a.publico from public.visitas_ajustes a where a.id), false)
+    then jsonb_build_object('total', coalesce(sum(v.visitas), 0), 'personas', coalesce(sum(v.nuevas), 0), 'desde', min(v.dia)) end
+  from public.visitas v;
+$$;
+revoke execute on function public.visitas_publicas() from public;
+grant execute on function public.visitas_publicas() to anon, authenticated;
