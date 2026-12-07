@@ -125,7 +125,7 @@ de `production`) ni la web abierta en el propio ordenador (`localhost`).
 
 - **Coordinación → Visitas**: hoy, últimos 7 y 30 días, total, personas distintas y gráficos por día y por mes. En
   «Por hacer → Estado general» sale un resumen.
-- **En la web**: el total sale en el pie de todas las páginas solo si la coordinación marca «Enseñar el total de visitas»
+- **En la web**: el total sale en el pie de todas las páginas solo si la coordinación enciende el interruptor «Mostrar el total de visitas en la web»
   (queda en el registro de cambios). Nadie puede cambiar las cifras a mano, tampoco la coordinación.
 - Para activarlo en una base de datos que ya existe, pega en Supabase → SQL Editor solo el bloque 21 de `supabase.sql`.
   Mientras no esté, la web funciona igual y no cuenta.
@@ -272,6 +272,8 @@ npm test
   cuotas mensuales, reembolsos), con Stripe y Supabase simulados.
 - `pruebas/visitas.test.mjs`: el contador de visitas en el navegador (una vez al día en hora de Perú, robots, pestañas de
   fondo, cifras y gráficos).
+- `pruebas/eventos.test.mjs`: que ninguna casilla o desplegable se lea demasiado tarde al guardar (el fallo por el que
+  el interruptor del contador «no hacía nada»).
 
 ## App instalable (celular y computadora)
 

@@ -384,7 +384,7 @@ function TabProyectos() {
                 <span className="meta"> · {p.meta_fondos > 0 ? L("objetivo ", "goal ") + dinero(p.meta_fondos, p.moneda, en) + " · " : ""}{L("cambiado ", "changed ")}{ms(p.actualizado || p.created_at) ? ago(ms(p.actualizado || p.created_at)) : "—"}</span></span>
               <span className="row">
                 <button type="button" className={p.publicado ? "btn-mini claro" : "btn-mini"} onClick={() => env.enviar(() => cambiar("proyectos", p.id, { publicado: !p.publicado }))}>{p.publicado ? L("Retirar", "Unpublish") : L("Publicar", "Publish")}</button>
-                {!p.ejemplo && <label className="check-mini"><input type="checkbox" checked={!!p.acepta_donaciones} onChange={(e) => env.enviar(() => cambiar("proyectos", p.id, { acepta_donaciones: e.target.checked }))} />{L("Acepta donaciones", "Accepts donations")}</label>}
+                {!p.ejemplo && <label className="check-mini"><input type="checkbox" checked={!!p.acepta_donaciones} onChange={(e) => { const v = e.target.checked; env.enviar(() => cambiar("proyectos", p.id, { acepta_donaciones: v })); }} />{L("Acepta donaciones", "Accepts donations")}</label>}
               </span>
             </li>
           ))}

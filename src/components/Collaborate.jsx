@@ -121,7 +121,7 @@ function Oportunidad({ o, proyectos }) {
         {gestiona && <>
           <button type="button" className="linkbtn" onClick={() => setEditar(true)}>{L("Editar", "Edit")}</button>
           <label className="sr" htmlFor={"oe-" + o.id}>{L("Estado", "Status")}</label>
-          <select id={"oe-" + o.id} className="select-mini" value={o.estado} onChange={(e) => env.enviar(() => cambiar("oportunidades", o.id, { estado: e.target.value }))}>
+          <select id={"oe-" + o.id} className="select-mini" value={o.estado} onChange={(e) => { const v = e.target.value; env.enviar(() => cambiar("oportunidades", o.id, { estado: v })); }}>
             {Object.keys(ESTADOS_O).map((k) => <option key={k} value={k}>{et(ESTADOS_O, k)}</option>)}
           </select>
           <Confirmar texto={L("Borrar", "Delete")} onSi={() => env.enviar(() => borrar("oportunidades", o.id))} />
