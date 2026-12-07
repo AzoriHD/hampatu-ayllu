@@ -156,9 +156,15 @@ test("si falta el bloque 21 en Supabase, Coordinación lo dice (y un «sin permi
 
 test("el total solo sale en la web si la coordinación lo enseña", async () => {
   assert.equal(await L.visitasPublicas(), null);
-  await L.cambiarPublico(true);
+  assert.equal(await L.cambiarPublico(true), true, "devuelve lo que ha quedado guardado");
   assert.deepEqual(await L.visitasPublicas(), { total: 4, personas: 3, desde: "2026-12-02" });
   assert.equal((await L.cargarVisitas()).publico, true);
-  await L.cambiarPublico(false);
+  assert.equal(await L.cambiarPublico(false), false);
   assert.equal(await L.visitasPublicas(), null);
+  assert.equal((await L.cargarVisitas()).publico, false);
+  /* si no se puede guardar, falla (y Coordinación lo dice) en vez de hacer como si nada */
+  sinAlmacen = true;
+  await assert.rejects(L.cambiarPublico(true), { code: "no_guardado" });
+  sinAlmacen = false;
+  assert.equal((await L.cargarVisitas()).publico, false);
 });

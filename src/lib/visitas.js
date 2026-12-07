@@ -166,19 +166,26 @@ export function porMeses(dias, hoy, n = 12) {
   return out;
 }
 
-/* Enseñar (o no) el total en el pie de la web. Solo la coordinación; la base de datos lo comprueba. */
+/* Enseñar (o no) el total en el pie de la web. Solo la coordinación; la base de datos lo comprueba.
+   Devuelve lo que ha quedado guardado (y falla si no es lo que se pidió). */
 export async function cambiarPublico(publico) {
+  const quiere = !!publico;
+  let guardado;
   if (REMOTE) {
-    const { data, error } = await sb.from("visitas_ajustes").update({ publico: !!publico }).eq("id", true).select("publico");
+    const { data, error } = await sb.from("visitas_ajustes").update({ publico: quiere }).eq("id", true).select("publico");
     if (error) throw error;
-    if (!data || !data.length) throw { code: "42501" };
+    if (!data || !data.length) throw { code: "42501" }; /* sin permiso: la base de datos no cambia nada */
+    guardado = !!data[0].publico;
   } else {
     const d = leerDemo();
-    d.publico = !!publico;
+    d.publico = quiere;
     guardarDemo(d);
+    guardado = !!leerDemo().publico;
   }
+  if (guardado !== quiere) throw { code: "no_guardado" };
   avisar();
   pedirPublicas();
+  return guardado;
 }
 
 /* ---------- el total en el pie de la web (solo si la coordinación lo enseña) ---------- */

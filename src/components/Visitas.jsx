@@ -1,6 +1,6 @@
-/* Coordinación → Visitas: cuántas veces se entra en la web y si el total se enseña en el pie.
+/* Coordinación → Visitas: cuántas veces se entra en la web y el interruptor para enseñar (o no) el total en el pie.
    Cómo se cuenta: src/lib/visitas.js y bloque 21 de supabase.sql. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../AppContext.jsx";
 import { useCarga } from "../lib/tablas.js";
 import { cambiarPublico, cargarVisitas, cifra, diaPeru, porDias, porMeses, resumen, sinActivar } from "../lib/visitas.js";
@@ -11,7 +11,6 @@ import { Aviso, Cargando, ErrorCarga, fechaCorta, Pestanas, useEnviar, useL } fr
 export default function TabVisitas() {
   const { en } = useApp();
   const L = useL();
-  const env = useEnviar();
   const { datos, error, cargando } = useCarga(cargarVisitas);
   const [vista, setVista] = useState("dias");
   const loc = en ? "en-GB" : "es-PE";
@@ -46,6 +45,8 @@ export default function TabVisitas() {
   ];
   return (
     <>
+      <EnLaWeb publico={datos.publico} total={r.total} desde={r.desde} />
+
       <div className="caja">
         <h3 className="sub">{L("Visitas a la web", "Website visits")}</h3>
         {r.total === 0 ? (
@@ -71,32 +72,72 @@ export default function TabVisitas() {
         )}
       </div>
 
-      <div className="caja">
-        <h3 className="sub">{L("¿Se ve en la web?", "Shown on the website?")}</h3>
-        <label className="check-mini visitas-check">
-          <input type="checkbox" checked={datos.publico} disabled={env.ocupado} onChange={(e) => env.enviar(() => cambiarPublico(e.target.checked))} />
-          <span>{L("Enseñar el total de visitas a todo el mundo, abajo del todo en la web", "Show the total number of visits to everyone, at the very bottom of the website")}</span>
-        </label>
-        <p className="hint">{datos.publico
-          ? L("Ahora cualquiera lo ve así al final de todas las páginas:", "Right now everyone sees it like this at the end of every page:")
-          : L("Ahora solo lo ve la coordinación. Si lo activas, se verá así al final de todas las páginas. Mientras la cifra sea pequeña, quizá prefieras esperar.", "Right now only the coordination team sees it. If you turn it on, it will look like this at the end of every page. While the number is small, you may prefer to wait.")}</p>
-        <div className="visitas-muestra">
-          {r.total > 0 ? <Contador total={r.total} desde={r.desde} /> : <p className="meta">{L("Saldrá en cuanto haya visitas.", "It will show once there are visits.")}</p>}
-        </div>
-        <Aviso texto={env.msg} />
-      </div>
-
       <details className="caja como-se-calcula">
         <summary>{L("Cómo se cuentan las visitas", "How visits are counted")}</summary>
         <ul className="lista-puntos">
           <li>{L("Cada persona cuenta una vez al día, aunque entre muchas veces. Si vuelve otro día, es otra visita.", "Each person counts once a day, however many times they come in. If they come back another day, that is another visit.")}</li>
           <li>{L("«Personas distintas» es aproximado: quien entra desde el móvil y desde el ordenador cuenta como dos, y también quien borra los datos de su navegador.", "“Different people” is approximate: someone who visits from their phone and their computer counts as two, and so does someone who clears their browser data.")}</li>
           <li>{L("No cuentan los buscadores ni otros robots, ni quien entra con una cuenta de coordinación.", "Search engines and other robots are not counted, and neither are coordination accounts.")}</li>
+          <li>{L("Para comprobar que cuenta: abre la web en otro navegador o en una ventana de incógnito, sin entrar con tu cuenta, y quédate unos segundos. Al volver aquí verás una visita más en «Hoy».", "To check that it counts: open the website in another browser or a private window, without signing in, and stay a few seconds. Back here you will see one more visit under “Today”.")}</li>
           <li>{L("No se guarda quién entra (ni su cuenta, ni su dirección IP): solo cuántas visitas hay cada día.", "Nothing about who visits is stored (not their account, not their IP address): only how many visits there are each day.")}</li>
           <li>{L("Los días van de medianoche a medianoche, en hora de Perú.", "Days run from midnight to midnight, Peru time.")}</li>
         </ul>
       </details>
     </>
+  );
+}
+
+/* El interruptor: enseñar (o no) el total de visitas abajo del todo en la web. Solo la coordinación;
+   la base de datos lo comprueba. */
+function EnLaWeb({ publico, total, desde }) {
+  const L = useL();
+  const env = useEnviar();
+  /* Lo pulsado se ve al momento; cuando la base de datos responde (o al recargar), manda lo que ella dice */
+  const [on, setOn] = useState(!!publico);
+  useEffect(() => { setOn(!!publico); }, [publico]);
+  const [hecho, setHecho] = useState("");
+  const pulsar = () => {
+    if (env.ocupado) return;
+    /* El valor se decide aquí, al pulsar. (Leerlo después de la casilla, dentro de enviar, daba el valor
+       de antes: React la devuelve a su estado en cuanto termina el clic, y por eso «no pasaba nada».) */
+    const quiere = !on;
+    setOn(quiere);
+    setHecho("");
+    env.enviar(
+      () => cambiarPublico(quiere).catch((e) => { setOn(!!publico); throw e; }),
+      () => setHecho(!quiere
+        ? L("Hecho: el total de visitas ya no se ve en la web.", "Done: the total number of visits is no longer shown on the website.")
+        : total > 0
+          ? L("Hecho: desde ahora todo el mundo ve el total de visitas abajo del todo en la web.", "Done: from now on everyone sees the total number of visits at the very bottom of the website.")
+          : L("Hecho: el total saldrá abajo del todo en la web en cuanto haya visitas.", "Done: the total will show at the very bottom of the website as soon as there are visits.")),
+    );
+  };
+  return (
+    <div className="caja visitas-ajuste">
+      <h3 className="sub">{L("El contador en la web", "The counter on the website")}</h3>
+      <button type="button" role="switch" aria-checked={on} className={"interruptor" + (on ? " encendido" : "")} disabled={env.ocupado} onClick={pulsar}>
+        <span className="interruptor-txt">
+          <b>{L("Mostrar el total de visitas en la web", "Show the total number of visits on the website")}</b>
+          <span className="interruptor-estado">{on
+            ? L("Sí: todo el mundo lo ve abajo del todo, en todas las páginas.", "Yes: everyone sees it at the very bottom of every page.")
+            : L("No: ahora solo lo ve la coordinación.", "No: only coordination sees it now.")}</span>
+        </span>
+        <span className="interruptor-pista" aria-hidden="true">
+          <span className="interruptor-si">{L("SÍ", "ON")}</span>
+          <span className="interruptor-no">{L("NO", "OFF")}</span>
+          <span className="interruptor-bola" />
+        </span>
+      </button>
+      {env.ocupado && <p className="hint" role="status">{L("Guardando…", "Saving…")}</p>}
+      <Aviso texto={hecho} tipo="ok" />
+      <Aviso texto={env.msg} />
+      <p className="hint">{total === 0
+        ? L("Todavía no hay visitas contadas: el contador saldrá en cuanto llegue la primera.", "No visits counted yet: the counter will show as soon as the first one arrives.")
+        : on
+          ? L("Así se ve ahora abajo del todo en la web:", "This is how it looks now at the very bottom of the website:")
+          : L("Si lo activas, se verá así abajo del todo en la web:", "If you turn it on, it will look like this at the very bottom of the website:")}</p>
+      {total > 0 && <div className="visitas-muestra"><Contador total={total} desde={desde} /></div>}
+    </div>
   );
 }
 
@@ -119,7 +160,8 @@ export function VisitasResumen({ onVer }) {
   if (!datos) return null;
   const r = resumen(datos.dias, diaPeru());
   return (
-    <li>{L("Visitas a la web: ", "Website visits: ")}<b>{cifra(r.hoy, en)}</b> {L("hoy", "today")} · <b>{cifra(r.semana, en)}</b> {L("en 7 días", "in 7 days")} · <b>{cifra(r.total, en)}</b> {L("en total", "in total")}{" "}
+    <li>{L("Visitas a la web: ", "Website visits: ")}<b>{cifra(r.hoy, en)}</b> {L("hoy", "today")} · <b>{cifra(r.semana, en)}</b> {L("en 7 días", "in 7 days")} · <b>{cifra(r.total, en)}</b> {L("en total", "in total")}
+      {" · "}{datos.publico ? L("el total se ve en la web", "the total is shown on the website") : L("el total no se ve en la web", "the total is not shown on the website")}{" "}
       <button type="button" className="linkbtn" onClick={onVer}>{L("Ver más", "See more")}</button></li>
   );
 }
