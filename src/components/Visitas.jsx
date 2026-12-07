@@ -45,7 +45,7 @@ export default function TabVisitas() {
   ];
   return (
     <>
-      <EnLaWeb publico={datos.publico} total={r.total} desde={r.desde} />
+      <EnLaWeb publico={datos.publico} total={r.total} />
 
       <div className="caja">
         <h3 className="sub">{L("Visitas a la web", "Website visits")}</h3>
@@ -89,7 +89,7 @@ export default function TabVisitas() {
 
 /* El interruptor: enseñar (o no) el total de visitas abajo del todo en la web. Solo la coordinación;
    la base de datos lo comprueba. */
-function EnLaWeb({ publico, total, desde }) {
+function EnLaWeb({ publico, total }) {
   const L = useL();
   const env = useEnviar();
   /* Lo pulsado se ve al momento; cuando la base de datos responde (o al recargar), manda lo que ella dice */
@@ -136,7 +136,7 @@ function EnLaWeb({ publico, total, desde }) {
         : on
           ? L("Así se ve ahora abajo del todo en la web:", "This is how it looks now at the very bottom of the website:")
           : L("Si lo activas, se verá así abajo del todo en la web:", "If you turn it on, it will look like this at the very bottom of the website:")}</p>
-      {total > 0 && <div className="visitas-muestra"><Contador total={total} desde={desde} /></div>}
+      {total > 0 && <div className="visitas-muestra"><Contador total={total} /></div>}
     </div>
   );
 }

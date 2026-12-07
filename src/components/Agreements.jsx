@@ -76,16 +76,15 @@ export function Footer() {
 function VisitasPie() {
   const v = useVisitasPublicas();
   if (!v || !v.total) return null;
-  return <div className="pie-visitas"><Contador total={v.total} desde={v.desde} /></div>;
+  return <div className="pie-visitas"><Contador total={v.total} /></div>;
 }
 
-/* Los números en casillas, como un contador de los de antes. También es la muestra de Coordinación → Visitas. */
-export function Contador({ total, desde }) {
+/* Los números en casillas, como un contador de los de antes, y «visitas» (sin fecha: Héctor no la quiere).
+   También es la muestra de Coordinación → Visitas. */
+export function Contador({ total }) {
   const { en } = useApp();
-  const loc = en ? "en-GB" : "es-PE";
   const n = Number(total) || 0, cifra = aCifra(n, en);
-  const mes = desde ? new Date(desde + "T12:00:00").toLocaleDateString(loc, { month: "long", year: "numeric" }) : "";
-  const txt = (en ? (n === 1 ? "visit" : "visits") : n === 1 ? "visita" : "visitas") + (mes ? (en ? " since " : " desde ") + mes : "");
+  const txt = en ? (n === 1 ? "visit" : "visits") : n === 1 ? "visita" : "visitas";
   return (
     <p className="contador">
       <span className="contador-cifra" aria-hidden="true">
