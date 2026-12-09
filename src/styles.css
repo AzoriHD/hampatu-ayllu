@@ -148,6 +148,7 @@ img{max-width:100%}
 /* Logo animado: algo más grande que el fijo, porque es lo primero que se ve */
 .manta-logo.logo-anim{width:clamp(220px,26vw,300px);aspect-ratio:600/638;margin-top:-6px}
 .logo-anim>img,.logo-anim>video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.logo-anim{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .logo-anim>img{opacity:0}
 .logo-anim>img.visible{opacity:1}
 .kicker{font:700 20px/1.2 var(--display);font-stretch:90%;color:var(--need);margin:0 0 4px}
