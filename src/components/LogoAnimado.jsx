@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../AppContext.jsx";
 
 /* Logo de la portada que se dibuja solo: todas las piezas (Perú, corazón, comunero y sapo) se trazan a la
-   vez, se rellenan y el logo se queda quieto (unos 3 segundos).
-   - Es un vídeo WebM con transparencia, pequeño (≈330 KB), que se reproduce una sola vez.
+   vez, se rellenan casi enseguida y el logo se queda quieto (1 segundo).
+   - Es un vídeo WebM con transparencia, pequeño (≈210 KB), que se reproduce una sola vez.
    - Safari (Mac y todos los navegadores del iPhone/iPad) no enseña la transparencia de esos vídeos: ahí va
-     una imagen WebP animada (≈1,4 MB) que también se reproduce una sola vez.
+     una imagen WebP animada (≈440 KB) que también se reproduce una sola vez.
    - Si el vídeo no arranca o se pide «menos movimiento», se ve directamente el logo terminado.
    - Al tocar el logo se vuelve a dibujar.
    - Prueba: ?logo=verde (por defecto), ?logo=amarillo, ?logo=blanco o ?logo=fijo (el logo de antes). */
@@ -34,7 +34,7 @@ function comoAnimar() {
 export default function LogoAnimado() {
   const { en } = useApp();
   const [v] = useState(variante);
-  const [anima, setAnima] = useState(null); /* null hasta saber si el navegador puede (evita un parpadeo) */
+  const [anima] = useState(comoAnimar); /* se decide ya en el primer pintado, para que el vídeo empiece a cargar cuanto antes */
   const [fin, setFin] = useState(false);
   const [vuelta, setVuelta] = useState(0); /* cada toque al logo lo vuelve a dibujar */
   const vid = useRef(null);
@@ -42,7 +42,6 @@ export default function LogoAnimado() {
     ? "Hampatu Ayllu logo: a heart with the map of Peru, holding a villager and a harlequin toad back to back"
     : "Logo de Hampatu Ayllu: un corazón con el mapa de Perú, y dentro un comunero y un sapo arlequín espalda con espalda";
 
-  useEffect(() => { setAnima(comoAnimar()); }, []);
   useEffect(() => {
     if (anima !== "video" || fin || !vid.current) return;
     const p = vid.current.play();
@@ -60,14 +59,14 @@ export default function LogoAnimado() {
   const quieto = anima === false || (anima === "video" && fin);
   return (
     <div className="manta-logo logo-anim" onClick={otraVez}>
-      <img src={base + "-fin.webp?v=1"} width="600" height="638" alt={alt} draggable="false"
+      <img src={base + "-fin.webp?v=3"} width="600" height="638" alt={alt} draggable="false"
         className={quieto ? "visible" : ""} />
       {anima === "video" && !fin && (
-        <video key={vuelta} ref={vid} src={base + ".webm?v=1"} muted playsInline preload="auto" aria-hidden="true"
+        <video key={vuelta} ref={vid} src={base + ".webm?v=3"} muted autoPlay playsInline preload="auto" aria-hidden="true"
           disablePictureInPicture onEnded={() => setFin(true)} onError={() => setFin(true)} />
       )}
       {anima === "imagen" && (
-        <img key={vuelta} src={base + ".webp?v=2&r=" + vuelta} width="480" height="510" alt="" aria-hidden="true" draggable="false" className="visible" />
+        <img key={vuelta} src={base + ".webp?v=3&r=" + vuelta} width="480" height="510" alt="" aria-hidden="true" draggable="false" className="visible" />
       )}
     </div>
   );
