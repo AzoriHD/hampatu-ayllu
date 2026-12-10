@@ -7,7 +7,6 @@ import { ago as agoBase, avisoDelHash, detalleDelHash, errMsg, marcarHash, perfi
 import { usePermisosCarga } from "./lib/permisos.js";
 import { enApp, MODOS_APP } from "./lib/pwa.js";
 import Hero, { FajaRanas } from "./components/Hero.jsx";
-import { Bienvenida, quiereBienvenida } from "./components/LogoAnimado.jsx";
 import { BottomNav, Topbar } from "./components/Topbar.jsx";
 import AppPage from "./components/AppPage.jsx";
 import { Msg } from "./components/Shared.jsx";
@@ -86,9 +85,6 @@ export default function App() {
     return () => mqs.forEach((m) => m.removeEventListener?.("change", f));
   }, []);
   useEffect(() => { document.documentElement.classList.toggle("en-app", esApp); }, [esApp]);
-
-  /* ---- bienvenida con el logo blanco al abrir la app instalada ---- */
-  const [bienvenida, setBienvenida] = useState(quiereBienvenida);
 
   /* ---- navigation ---- */
   const inicioAviso = useMemo(avisoDelHash, []);
@@ -281,7 +277,6 @@ export default function App() {
 
   return (
     <AppContext.Provider value={ctx}>
-      {bienvenida && <Bienvenida onCerrar={() => setBienvenida(false)} />}
       <Topbar />
       <Hero />
       <FajaRanas />

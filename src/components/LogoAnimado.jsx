@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../AppContext.jsx";
-import { enApp } from "../lib/pwa.js";
 
 /* Logo que se dibuja solo: Perú, corazón, comunero y sapo se trazan a la vez, se rellenan casi enseguida
    (2 s) y al final pasa un destello de izquierda a derecha; luego el logo se queda quieto.
    - Portada: sapo amarillo con el tema claro y sapo verde con el de noche.
-   - Al abrir la app instalada: pantalla de bienvenida con el sapo blanco (Bienvenida, abajo).
+   - Dentro de la app instalada: sapo blanco.
    - Es un vídeo WebM con transparencia (≈500 KB) que se reproduce una sola vez. Safari (Mac y todos los
      navegadores del iPhone/iPad) no enseña esa transparencia: ahí va una imagen WebP animada.
    - Si no puede arrancar o se pide «menos movimiento», se ve el logo terminado. Tocarlo lo vuelve a dibujar.
    - Pruebas: ?logo=verde|amarillo|blanco fuerza un color; ?logo=fijo enseña el logo de antes;
-     ?inicio=1 enseña la bienvenida aunque no sea la app instalada. */
+     ?app=1 enseña el logo de la app (blanco) aunque no sea la app instalada. */
 const VARIANTES = ["verde", "amarillo", "blanco"];
 const V = "?v=5";
 
@@ -71,9 +70,10 @@ export function LogoQueSeDibuja({ color, className = "", onFin, alt }) {
   );
 }
 
-/* Logo de la portada: amarillo de día, verde de noche (si se cambia el tema, se vuelve a dibujar en el otro color) */
+/* Logo de la portada: en la app instalada, blanco; en la web, amarillo de día y verde de noche
+   (si se cambia el tema, se vuelve a dibujar en el otro color) */
 export default function LogoAnimado() {
-  const { en, oscuro } = useApp();
+  const { en, oscuro, esApp } = useApp();
   const alt = altDe(en);
   const p = param("logo");
   if (p === "fijo") return (
@@ -82,35 +82,6 @@ export default function LogoAnimado() {
       <img className="manta-logo logo-tema logo-noche" src="/img/logo-noche.svg?v=12" width="789" height="843" alt={alt} />
     </>
   );
-  const color = VARIANTES.includes(p) ? p : oscuro ? "verde" : "amarillo";
+  const color = VARIANTES.includes(p) ? p : esApp || param("app") === "1" ? "blanco" : oscuro ? "verde" : "amarillo";
   return <LogoQueSeDibuja key={color} color={color} className="manta-logo" alt={alt} />;
-}
-
-/* Pantalla de bienvenida al abrir la app instalada: el sapo blanco se dibuja sobre fondo oscuro y la
-   pantalla se desvanece. Una vez por apertura; tocarla la salta. */
-export function quiereBienvenida() {
-  try {
-    if (param("inicio") === "1") return true;
-    return enApp() && !sessionStorage.getItem("hampatu-bienvenida");
-  } catch { return false; }
-}
-
-export function Bienvenida({ onCerrar }) {
-  const { en } = useApp();
-  const [saliendo, setSaliendo] = useState(false);
-  const cerrado = useRef(false);
-  const salir = () => {
-    if (cerrado.current) return;
-    cerrado.current = true;
-    try { sessionStorage.setItem("hampatu-bienvenida", "1"); } catch { /* nada */ }
-    setSaliendo(true);
-    setTimeout(onCerrar, 450);
-  };
-  useEffect(() => { const t = setTimeout(salir, 6000); return () => clearTimeout(t); }, []); // por si acaso // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <div className={"bienvenida" + (saliendo ? " saliendo" : "")} onClick={salir} role="presentation">
-      <LogoQueSeDibuja color="blanco" className="bienvenida-logo" alt={altDe(en)} onFin={() => setTimeout(salir, 500)} />
-      <p className="bienvenida-nombre">Hampatu Ayllu</p>
-    </div>
-  );
 }
