@@ -63,6 +63,13 @@ Para que todo el mundo vea lo mismo:
    con **Auto Confirm User** marcado.
 6. En Vercel, **Deployments → ⋯ → Redeploy** (o sube cualquier cambio a GitHub).
 
+### Que la base de datos no se pause
+
+El plan gratuito de Supabase pausa la base de datos si pasa unos 7 días casi sin consultas. Para evitarlo, Vercel llama
+4 veces al día a `/api/latido` (`api/latido.js`, horas en `vercel.json` → `crons`), que hace 3 consultas de solo lectura con
+la clave pública. No hay que configurar nada. Supabase no lo garantiza: si aun así avisa, entra en su panel y abre el proyecto.
+Se comprueba en **Vercel → Settings → Cron Jobs**. Solo funciona en la web publicada, no en las versiones de prueba.
+
 ### Cuentas y perfiles
 
 - Leer es libre. Para publicar, responder, votar, apuntarse o añadir una comunidad hay que
@@ -270,6 +277,7 @@ npm test
   permisos (quién ve, crea, cambia y borra cada cosa).
 - `pruebas/checkout.test.mjs` y `pruebas/webhook.test.mjs`: el inicio de pago y los avisos de Stripe (pagos, duplicados,
   cuotas mensuales, reembolsos), con Stripe y Supabase simulados.
+- `pruebas/latido.test.mjs`: la tarea que mantiene activa la base de datos.
 - `pruebas/visitas.test.mjs`: el contador de visitas en el navegador (una vez al día en hora de Perú, robots, pestañas de
   fondo, cifras y gráficos).
 - `pruebas/eventos.test.mjs`: que ninguna casilla o desplegable se lea demasiado tarde al guardar (el fallo por el que
